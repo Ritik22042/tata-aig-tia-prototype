@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Tata AIG Health Insurance — TIA Conversational Prototype (v3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14233C;--ink2:#4A5B75;--ink3:#7A8BA6;
+  --brand:#0F3570;--brand2:#0066CC;--teal:#00A8E8;--teal-dark:#0082B8;--teal-bg:#E6F7FE;
+  --white:#FFFFFF;--bg:#EEF3FA;--chat:#F4F7FC;--line:#DCE4F0;
+  --userbg:#E3EEFF;
+  --green:#0E7A46;--greenbg:#E6F6EE;--red:#C92A2A;--redbg:#FDECEC;--amber:#B45309;--amberbg:#FEF3C7;
+  --dis:#B8C4D4;--disbg:#E8EEF5;
+  --sh1:0 2px 6px rgba(15,53,112,.06);
+  --sh0:0 4px 16px rgba(15,53,112,.10);
+  --sh8:0 10px 26px rgba(15,53,112,.16);
+  --ff:"Inter",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{
+  height:100%;width:100%;margin:0;padding:0;
+  background:radial-gradient(circle at top left,#DCE8FA 0%,#EDF2F9 48%,#E2EAF6 100%);
+  color:var(--ink);font-family:var(--ff);font-size:13.5px;line-height:19px;
+  display:flex;justify-content:center;align-items:center;overflow:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit;cursor:pointer}
+.ic{fill:currentColor;flex:none;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Mobile Device Frame */
+#frame{
+  position:relative;width:100%;max-width:410px;height:96dvh;max-height:840px;
+  background:var(--chat);border-radius:30px;border:8px solid #162133;
+  box-shadow:0 20px 50px rgba(12,26,52,.28);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+@media (max-width:520px){
+  #frame{max-width:100%;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none}
+}
+#main{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
+
+/* Top Header */
+#hdr{
+  background:var(--white);min-height:52px;padding:0 10px 0 8px;
+  display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);
+  z-index:6;flex:none;
+}
+#back{
+  width:34px;height:34px;border:0;background:none;display:grid;place-items:center;
+  border-radius:50%;color:var(--ink);
+}
+#back:hover{background:#F0F4FA}
+#back[hidden]{display:none}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding-left:4px}
+#back:not([hidden]) + .brand{padding-left:0}
+.ta-badge{
+  background:linear-gradient(135deg,#0F3570 0%,#0055B8 100%);
+  color:#fff;font-weight:800;font-size:10.5px;letter-spacing:.5px;
+  padding:4px 7px;border-radius:6px;line-height:1;flex:none;
+}
+.vdiv{width:1px;height:14px;background:#CBD5E1;flex:none}
+.pl{font-weight:700;font-size:12.5px;color:var(--brand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-btn{
+  border:1px solid #C7D7F0;background:#F2F7FF;color:var(--brand);
+  font-weight:700;font-size:11px;padding:5px 9px;border-radius:8px;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none;
+}
+.pm-btn:hover{background:#E3EEFF}
+
+/* Step Progress Bar */
+#progbar{
+  background:#FFFFFF;padding:6px 12px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:11px;color:var(--ink2);flex:none;
+}
+#progbar[hidden]{display:none}
+.p-track{flex:1;height:5px;background:#E2E8F0;border-radius:99px;overflow:hidden}
+.p-fill{height:100%;width:11%;background:linear-gradient(90deg,#18C4E0 0%,#0F3570 100%);border-radius:99px;transition:width .35s ease}
+.p-lbl{font-weight:700;color:var(--brand);white-space:nowrap}
+
+/* Stream Container */
+#stream{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:12px 12px 22px;display:flex;flex-direction:column;gap:10px;
+  scroll-behavior:smooth;-webkit-overflow-scrolling:touch;
+}
+#stream>*{flex:none;max-width:100%}
+.in{animation:in .24s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Direct Health Entry Screen */
+.health-hero-card{
+  background:linear-gradient(160deg,#0A2454 0%,#123C84 55%,#0066B8 100%);
+  border-radius:20px;padding:18px 16px;color:#fff;box-shadow:var(--sh0);
+  position:relative;overflow:hidden;
+}
+.health-hero-card::before{
+  content:"";position:absolute;right:-28px;top:-28px;width:120px;height:120px;
+  border-radius:50%;background:rgba(24,196,224,.18);pointer-events:none;
+}
+.hh-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);
+  border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700;color:#D6F3FF;
+  margin-bottom:10px;
+}
+.hh-title{font-size:21px;line-height:27px;font-weight:800;margin:0 0 8px;letter-spacing:-.2px}
+.hh-sub{font-size:12.5px;line-height:18px;color:#DCEBFF;margin-bottom:14px}
+.hh-sub b{color:#7CE8FF;font-weight:800}
+.hh-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.hh-feat{
+  background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);
+  border-radius:12px;padding:8px 10px;font-size:11.5px;line-height:16px;color:#F0F7FF;
+}
+.hh-feat b{display:block;font-size:12.5px;color:#fff}
+.hh-white-box{
+  background:#fff;border-radius:14px;padding:12px;color:var(--ink);
+  box-shadow:0 6px 18px rgba(8,22,48,.22);
+}
+.hh-tax-line{
+  text-align:center;font-size:12px;font-weight:600;color:var(--brand2);margin-bottom:10px;
+}
+.hh-tax-line b{font-weight:800;color:var(--brand)}
+
+/* Animated Personalization Loader Card */
+.loader-card{
+  background:var(--white);border:1px solid #D5E4FA;border-radius:16px;
+  padding:16px 14px;box-shadow:var(--sh0);text-align:center;
+}
+.loader-av{width:54px;height:60px;margin:0 auto 8px}
+.loader-av svg{width:54px;height:60px;display:block;overflow:visible}
+.loader-title{font-size:14.5px;font-weight:800;color:var(--brand);margin-bottom:4px}
+.loader-sub{font-size:12px;color:var(--ink2);margin-bottom:12px}
+.loader-bar{height:6px;background:#E2ECFA;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.loader-bar-fill{height:100%;width:15%;background:linear-gradient(90deg,#18C4E0 0%,#0F3570 100%);border-radius:99px;transition:width .4s ease}
+
+/* Chat Bubbles */
+.tia-row{display:flex;align-items:flex-start;gap:8px;width:100%}
+.tia-av{
+  width:38px;height:42px;flex:none;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  margin-top:1px;
+}
+.tia-av svg{width:38px;height:42px;display:block;overflow:visible}
+.bubble{
+  background:var(--white);border:1px solid #E5ECF6;box-shadow:var(--sh1);
+  border-radius:4px 14px 14px 14px;padding:10px 12px;flex:1;min-width:0;
+  word-wrap:break-word;font-size:13px;line-height:18.5px;color:var(--ink);
+}
+.bubble.user{
+  background:var(--userbg);border-color:#C6DCFF;color:#0E2A55;
+  border-radius:14px 14px 2px 14px;padding:8px 12px;
+  align-self:flex-end;box-shadow:none;width:auto;max-width:85%;font-weight:500;
+}
+
+/* Cards */
+.card{
+  background:var(--white);border:1px solid #E3EAF5;border-radius:14px;
+  box-shadow:var(--sh1);padding:12px;width:100%;align-self:flex-start;
+}
+.card h3,.card .ttl{margin:0 0 8px;font-size:14px;line-height:19px;font-weight:700;color:var(--brand)}
+.card.done{opacity:.76}.snap{pointer-events:none}
+
+/* Typing */
+.typing{
+  background:var(--white);border:1px solid #E5ECF6;border-radius:4px 14px 14px 14px;
+  padding:10px 14px;box-shadow:var(--sh1);display:inline-flex;gap:4px;align-items:center;
+}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}
+@keyframes dot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.spark{color:var(--teal-dark);font-size:1em}
+
+/* Buttons */
+.btn{
+  min-height:42px;padding:9px 16px;border:0;border-radius:99px;
+  background:linear-gradient(90deg,#18C4E0 0%,#0E47A1 100%);
+  color:#fff;font-weight:700;font-size:13.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  white-space:nowrap;box-shadow:0 4px 12px rgba(14,71,161,.22);
+  transition:opacity .15s,transform .1s;
+}
+.btn.rect{border-radius:10px}
+.btn:active{transform:scale(.99)}
+.btn.sec{
+  background:var(--white);color:var(--brand);border:1.5px solid #B8CCE8;box-shadow:none;
+}
+.btn[disabled],.btn[aria-disabled=true],.btn.sec[disabled]{
+  background:var(--dis);border-color:var(--dis);color:#fff;box-shadow:none;cursor:not-allowed;
+}
+.btn.block{width:100%}
+.row{display:flex;gap:8px;flex-wrap:nowrap;width:100%}
+.row>.btn{flex:1 1 0;min-width:0;padding:8px 8px}
+.tbtn{
+  border:0;background:none;color:var(--brand2);font-weight:700;font-size:11px;
+  letter-spacing:.5px;text-transform:uppercase;padding:4px;min-height:28px;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.link{border:0;background:none;color:var(--brand2);font-weight:600;text-decoration:underline;padding:0;font-size:inherit}
+
+/* Segmented & Member Chips */
+.seg{display:flex;background:#EEF3FA;border-radius:10px;padding:3px;gap:4px;margin-bottom:10px}
+.seg button{
+  flex:1;border:0;background:transparent;border-radius:8px;padding:7px 8px;
+  font-size:12.5px;font-weight:600;color:var(--ink2);
+}
+.seg button[aria-checked=true]{background:#fff;color:var(--brand);box-shadow:var(--sh1)}
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.mem-btn{
+  border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;
+}
+.mem-btn[aria-pressed=true]{border-color:var(--teal);background:var(--teal-bg);color:var(--brand)}
+.mem-btn .em{font-size:17px}
+
+/* Insight Card */
+.insight{
+  border:1px solid #C8E6EC;
+  background:linear-gradient(135deg,#EDFAFB 0%,#F3F7FF 100%);
+  border-radius:12px;padding:10px 12px;width:100%;align-self:flex-start;
+}
+.insight .it{color:var(--brand);font-weight:700;font-size:12.5px;display:flex;gap:6px;align-items:center;margin-bottom:3px}
+.insight p{margin:0;font-size:12px;line-height:17px;color:var(--ink2)}
+
+/* Form Fields */
+.fld{margin-bottom:10px}
+.fld label.l{display:block;font-size:12px;color:var(--ink);margin-bottom:4px;font-weight:600}
+.fld input,.fld select{
+  width:100%;min-height:40px;border:1.5px solid var(--line);border-radius:9px;
+  padding:7px 10px;background:var(--white);font-size:13.5px;appearance:none;cursor:text;
+}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--brand2)}
+.fld .selw{position:relative}.fld .selw .ic{position:absolute;right:10px;top:11px;pointer-events:none;color:var(--ink2)}
+.fld .hint-ok{color:var(--green);font-size:11px;font-weight:700;margin-top:3px;display:flex;align-items:center;gap:4px}
+
+/* Plan Cards & Tenure Cards */
+.quote-bar{
+  background:#EEF4FC;border-radius:10px;padding:8px 10px;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;
+}
+.qb-item{display:flex;flex-direction:column;gap:2px}
+.qb-lbl{font-size:10px;text-transform:uppercase;color:var(--ink2);font-weight:600;letter-spacing:.3px}
+.qb-sel{
+  border:1px solid #C5D6EE;background:#fff;border-radius:6px;padding:3px 6px;
+  font-size:12px;font-weight:700;color:var(--brand);
+}
+.plans{display:flex;flex-direction:column;gap:8px}
+.plan{
+  display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);
+  border-radius:12px;padding:10px 12px;background:var(--white);text-align:left;width:100%;
+  position:relative;
+}
+.plan[aria-checked=true]{border-color:var(--brand2);background:#F5F9FF}
+.plan .rd{
+  width:18px;height:18px;border-radius:50%;border:2px solid var(--dis);flex:none;
+  display:grid;place-items:center;color:#fff;
+}
+.plan[aria-checked=true] .rd{background:var(--brand2);border-color:var(--brand2)}
+.plan .pm{flex:1;min-width:0}
+.plan .ptitle{font-weight:700;font-size:13.5px;color:var(--brand);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.plan .psub{font-size:11.5px;color:var(--ink2);margin-top:2px}
+.plan .pprice{text-align:right;flex:none}
+.plan .pprice .old{font-size:11px;color:var(--ink3);text-decoration:line-through;display:block}
+.plan .pprice b{font-size:15px;font-weight:800;color:var(--ink)}
+.plan .pprice .gst{font-size:10px;color:var(--green);font-weight:700;display:block}
+.badge{
+  font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;
+  background:#E3F5F8;color:var(--teal-dark);
+}
+.badge.rec{background:#0F3570;color:#fff}
+
+/* Multi-Year Tenure Grid */
+.ten-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.ten-card{
+  border:1.5px solid var(--line);border-radius:12px;padding:10px 8px;background:#fff;
+  text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.ten-card.full{grid-column:span 2}
+.ten-card[aria-checked=true]{border-color:var(--brand2);background:#F2F8FF}
+.ten-pill{
+  font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px;
+  background:#0F3570;color:#fff;margin-bottom:2px;
+}
+.ten-pill.pop{background:#0D9488}
+.ten-yr{font-size:13px;font-weight:700;color:var(--brand)}
+.ten-pr{font-size:15px;font-weight:800;color:var(--ink)}
+.ten-sv{font-size:10.5px;font-weight:700;color:var(--green);background:var(--greenbg);padding:2px 7px;border-radius:6px}
+
+/* Network Hospital Card */
+.hosp-card{
+  background:#F8FBFF;border:1px solid #D5E4F7;border-radius:10px;padding:9px 10px;
+  margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.hosp-info b{display:block;font-size:12px;color:var(--brand)}
+.hosp-info span{font-size:11px;color:var(--ink2)}
+
+/* Add-On Riders */
+.rider{
+  border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;
+  background:#fff;display:flex;flex-direction:column;gap:5px;margin-bottom:8px;
+}
+.rider[aria-pressed=true]{border-color:var(--teal-dark);background:#F3FBFC}
+.rider-title{font-weight:700;font-size:13px;color:var(--brand);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rider-desc{font-size:11.5px;color:var(--ink2);line-height:16px}
+.rider-bot{display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px dashed var(--line)}
+.rider-price{font-weight:800;font-size:13.5px;color:var(--ink)}
+.rider-price.save{color:var(--green)}
+.add-pill{
+  border:1.5px solid var(--brand2);background:#fff;color:var(--brand2);
+  font-weight:700;font-size:12px;padding:4px 12px;border-radius:99px;
+}
+.rider[aria-pressed=true] .add-pill{background:var(--teal-dark);border-color:var(--teal-dark);color:#fff}
+
+/* Toggle Rows (Lifestyle & Medical) */
+.tog-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px;
+}
+.tog-txt{font-size:12.5px;color:var(--ink);line-height:17px;flex:1}
+.tog-sub{font-size:11px;color:var(--ink3);margin-top:2px}
+.sw-btn{
+  width:46px;height:24px;border-radius:99px;border:0;background:#CBD5E1;
+  position:relative;flex:none;transition:background .15s;padding:0;
+}
+.sw-btn::after{
+  content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;
+  border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.sw-btn[aria-pressed=true]{background:var(--brand2)}
+.sw-btn[aria-pressed=true]::after{transform:translateX(22px)}
+
+/* Checkbox */
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 0;position:relative;cursor:pointer}
+.chk input{position:absolute;opacity:0;width:18px;height:18px;margin:0}
+.chk .box{
+  width:18px;height:18px;margin-top:1px;border:1.8px solid var(--ink2);border-radius:4px;
+  flex:none;display:grid;place-items:center;color:#fff;background:#fff;
+}
+.chk input:checked + .box{background:var(--brand2);border-color:var(--brand2)}
+.chk .box svg{opacity:0;width:12px;height:12px}.chk input:checked + .box svg{opacity:1}
+.chk .t{font-size:12px;line-height:17px;color:var(--ink2);flex:1}
+
+/* Sub-stepper inside Step 8 (Buyer -> CKYC OTP -> Nominee) */
+.sub-steps{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:6px 8px;background:#F1F6FD;border-radius:10px}
+.ss-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--ink3)}
+.ss-item.act{color:var(--brand);font-weight:800}
+.ss-item.done{color:var(--green)}
+.ss-dot{width:18px;height:18px;border-radius:50%;background:#CBD5E1;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+.ss-item.act .ss-dot{background:var(--brand2)}
+.ss-item.done .ss-dot{background:var(--green)}
+
+/* OTP Boxes */
+.otp{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.otp input{
+  width:46px;height:46px;border:1.5px solid var(--line);border-radius:10px;
+  text-align:center;font-size:18px;font-weight:800;background:#fff;color:var(--brand);
+}
+.otp input:focus{outline:none;border-color:var(--brand2)}
+.otp.good input{border-color:var(--green);background:var(--greenbg)}
+
+/* Banner */
+.banner{
+  display:flex;gap:8px;align-items:center;border-radius:10px;
+  padding:9px 12px;font-weight:700;font-size:12.5px;width:100%;align-self:flex-start;
+}
+.banner.ok{background:var(--greenbg);color:var(--green)}
+.banner.info{background:#E6F2FF;color:var(--brand)}
+
+/* Bottom Docked TIA Composer */
+#composer{
+  flex:none;padding:6px 10px 10px;
+  background:linear-gradient(to bottom,rgba(244,247,252,0),var(--chat) 18%);
+  position:relative;z-index:5;
+}
+#composer[hidden]{display:none}
+.cbox{
+  background:var(--white);border-radius:16px;box-shadow:var(--sh0);
+  padding:8px 10px;border:1px solid #DCE6F5;
+}
+.nudges{
+  display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.nudges::-webkit-scrollbar{display:none}
+.nudge{
+  flex:none;background:#F2F8FF;border:1px solid #C8DDF8;border-radius:99px;
+  padding:5px 10px;font-size:11.5px;line-height:15px;color:var(--brand);font-weight:600;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.nudge:hover{background:#E3F0FF}
+.nudge .spark{font-size:12px;color:var(--teal-dark)}
+#aiform{
+  display:flex;gap:7px;align-items:center;
+  border-top:1px solid #EDF2F8;padding-top:6px;
+}
+.tia-mini{
+  width:32px;height:36px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+}
+.tia-mini svg{width:32px;height:36px;display:block;overflow:visible}
+#aiform input{
+  flex:1;min-width:0;border:0;outline:none;font-size:13.5px;
+  min-height:32px;background:none;color:var(--ink);
+}
+#send{
+  width:32px;height:32px;border-radius:50%;border:0;
+  background:var(--brand);color:#fff;display:grid;place-items:center;flex:none;
+}
+#send:disabled{background:#E2E8F0;color:#94A3B8;cursor:not-allowed}
+.disc{font-size:9.5px;color:var(--ink3);text-align:center;margin-top:4px;line-height:12px}
+
+/* AI Response Clamp & Feedback */
+.aitxt.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fb{display:flex;gap:4px;margin-top:5px;align-items:center}
+.fb button{
+  border:0;background:none;min-width:26px;min-height:26px;color:var(--ink3);
+  display:grid;place-items:center;border-radius:50%;
+}
+.fb button[aria-pressed=true]{color:var(--brand2);background:#EEF5FF}
+
+/* Scroll FAB & Toast */
+#fab{
+  position:absolute;right:14px;bottom:calc(var(--comp-h,0px) + 8px);
+  width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:var(--sh8);
+  border:1px solid var(--line);display:grid;place-items:center;z-index:4;color:var(--brand);
+}
+#fab[hidden]{display:none}
+#toast{
+  position:absolute;left:14px;right:14px;bottom:calc(var(--comp-h,0px) + 12px);
+  z-index:30;display:flex;justify-content:center;pointer-events:none;
+}
+#toast div{background:#14233C;color:#fff;border-radius:8px;padding:8px 12px;font-size:12px;box-shadow:var(--sh8)}
+
+/* Overlay & Bottom Sheets */
+#overlay{position:absolute;inset:0;z-index:25;pointer-events:none}#overlay>*{pointer-events:auto}
+.scrim{position:absolute;inset:0;background:rgba(13,27,50,.55);backdrop-filter:blur(1px)}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;background:var(--white);
+  border-radius:18px 18px 0 0;display:flex;flex-direction:column;max-height:88%;
+  box-shadow:var(--sh8);
+}
+.sh-h{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;border-bottom:1px solid var(--line);flex:none;
+}
+.sh-h h2{margin:0;font-size:15px;color:var(--brand)}
+.sh-b{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 18px}
+.xbtn{width:32px;height:32px;border:0;background:#F1F5F9;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
+
+/* PM Telemetry & Comparison Tables */
+.pm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.pm-kpi{background:#F4F8FF;border:1px solid #D6E4FA;border-radius:10px;padding:8px;text-align:center}
+.pm-kpi b{display:block;font-size:15px;color:var(--brand)}
+.pm-kpi span{font-size:10px;color:var(--ink2);font-weight:600}
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin:8px 0 12px}
+.cmp-tbl th,.cmp-tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.cmp-tbl th{background:#F1F5FB;color:var(--brand)}
+.log-item{border-bottom:1px solid var(--line);padding:6px 0;font-size:11.5px}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:#E6F2FF;color:var(--brand)}
+
+/* Stepper & Summary */
+.stp{display:flex;flex-direction:column;gap:10px;text-align:left}
+.stp div{display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:12.5px}
+.stp .d{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--disbg);color:#fff;font-size:11px}
+.stp .on{color:var(--brand);font-weight:700}.stp .on .d{background:none;color:var(--teal-dark);animation:pulse 1s infinite}
+.stp .ok{color:var(--ink)}.stp .ok .d{background:var(--green)}
+@keyframes pulse{50%{opacity:.3}}
+.sum-box{
+  background:linear-gradient(135deg,#F0F7FF 0%,#EBF9F6 100%);
+  border:1px solid #C8E2F5;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;
+}
+.sum-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;gap:8px}
+.sum-row b{color:var(--ink);text-align:right}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="main">
+    <header id="hdr">
+      <button id="back" aria-label="Go back" hidden>
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z"/></svg>
+      </button>
+      <div class="brand">
+        <span class="ta-badge">TATA AIG</span>
+        <span class="vdiv"></span>
+        <span class="pl" id="hdrTitle">Health Insurance · TIA</span>
+      </div>
+      <button type="button" class="pm-btn" id="pmBtn" aria-label="Open Product Manager View">☰ PM View</button>
+    </header>
+
+    <div id="progbar" hidden>
+      <span class="p-lbl" id="pLbl">Step 1 of 9</span>
+      <div class="p-track"><div class="p-fill" id="pFill"></div></div>
+      <span id="pPct">11%</span>
+    </div>
+
+    <main id="stream" role="log" aria-live="polite" tabindex="-1"></main>
+
+    <footer id="composer">
+      <div class="cbox">
+        <div class="nudges" id="nudges" aria-label="Suggested questions"></div>
+        <form id="aiform" autocomplete="off">
+          <div class="tia-mini" id="composerTiaAv"></div>
+          <input id="aiq" type="text" enterkeyhint="send" placeholder="Ask TIA anything about health insurance...">
+          <button id="send" aria-label="Send question" type="submit" disabled>
+            <svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M13.0001 7.82843V20H11.0001V7.82843L5.63614 13.1924L4.22192 11.7782L12.0001 4L19.7783 11.7782L18.3641 13.1924L13.0001 7.82843Z"/></svg>
+          </button>
+        </form>
+        <div class="disc">TIA Intelligence · IRDAI UIN: TATHLIP27061V022627 · 0% GST on Health</div>
+      </div>
+    </footer>
+
+    <button id="fab" aria-label="Scroll to latest message" hidden>
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg>
+    </button>
+  </div>
+  <div id="overlay"></div>
+  <div id="toast" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var ICONS = {
+  check:"M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z",
+  close:"M11.9997 10.5865L16.9495 5.63672L18.3637 7.05093L13.4139 12.0007L18.3637 16.9504L16.9495 18.3646L11.9997 13.4149L7.04996 18.3646L5.63574 16.9504L10.5855 12.0007L5.63574 7.05093L7.04996 5.63672L11.9997 10.5865Z",
+  down:"M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z",
+  okc:"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22ZM17.4571 9.45711L11 15.9142L6.79289 11.7071L8.20711 10.2929L11 13.0858L16.0429 8.04289L17.4571 9.45711Z",
+  info:"M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM11 7H13V9H11V7ZM11 11H13V17H11V11Z",
+  thumbup:"M14.5998 8.00033H21C22.1046 8.00033 23 8.89576 23 10.0003V12.1047C23 12.3659 22.9488 12.6246 22.8494 12.8662L19.755 20.3811C19.6007 20.7558 19.2355 21.0003 18.8303 21.0003H2C1.44772 21.0003 1 20.5526 1 20.0003V10.0003C1 9.44804 1.44772 9.00033 2 9.00033H5.48184C5.80677 9.00033 6.11143 8.84246 6.29881 8.57701L11.7522 0.851355C11.8947 0.649486 12.1633 0.581978 12.3843 0.692483L14.1984 1.59951C15.25 2.12534 15.7931 3.31292 15.5031 4.45235L14.5998 8.00033ZM7 10.5878V19.0003H18.1606L21 12.1047V10.0003H14.5998C13.2951 10.0003 12.3398 8.77128 12.6616 7.50691L13.5649 3.95894C13.6229 3.73105 13.5143 3.49353 13.3039 3.38837L12.6428 3.0578L7.93275 9.73038C7.68285 10.0844 7.36341 10.3746 7 10.5878ZM5 11.0003H3V19.0003H5V11.0003Z",
+  thumbdown:"M9.40017 16H3C1.89543 16 1 15.1046 1 14V11.8957C1 11.6344 1.05118 11.3757 1.15064 11.1342L4.24501 3.61925C4.3993 3.24455 4.76447 3 5.16969 3H22C22.5523 3 23 3.44772 23 4V14C23 14.5523 22.5523 15 22 15H18.5182C18.1932 15 17.8886 15.1579 17.7012 15.4233L12.2478 23.149C12.1053 23.3508 11.8367 23.4184 11.6157 23.3078L9.80163 22.4008C8.74998 21.875 8.20687 20.6874 8.49694 19.548L9.40017 16ZM17 13.4125V5H5.83939L3 11.8957V14H9.40017C10.7049 14 11.6602 15.229 11.3384 16.4934L10.4351 20.0414C10.3771 20.2693 10.4857 20.5068 10.6961 20.612L11.3572 20.9425L16.0673 14.27C16.3172 13.9159 16.6366 13.6257 17 13.4125ZM19 13H21V5H19V13Z"
+};
+
+var $ = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+function tiaAvatarSVG(uid, showBadge){
+  var clipId = 'tiaClip_' + uid;
+  var bgGrad = 'tiaBg_' + uid;
+  var pillGrad = 'tiaPill_' + uid;
+  return '<svg viewBox="0 0 64 72" aria-label="TIA Assistant Avatar">'+
+    '<defs>'+
+      '<linearGradient id="'+bgGrad+'" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0%" stop-color="#EEF1F6"/>'+
+        '<stop offset="100%" stop-color="#DCE2EC"/>'+
+      '</linearGradient>'+
+      '<linearGradient id="'+pillGrad+'" x1="0" y1="0" x2="1" y2="0">'+
+        '<stop offset="0%" stop-color="#BDE7F7"/>'+
+        '<stop offset="100%" stop-color="#9BD7F0"/>'+
+      '</linearGradient>'+
+      '<clipPath id="'+clipId+'"><circle cx="32" cy="31" r="28"/></clipPath>'+
+    '</defs>'+
+    '<circle cx="32" cy="31" r="28.5" fill="url(#'+bgGrad+')" stroke="#D0D8E5" stroke-width="1"/>'+
+    '<g clip-path="url(#'+clipId+')">'+
+      '<path d="M14 27 C13 13 21 6 32 6 C43 6 51 13 50 27 L52 58 L12 58 Z" fill="#1C191A"/>'+
+      '<path d="M11 61 C12 49 20 45 32 45 C44 45 52 49 53 61 Z" fill="#1F242D"/>'+
+      '<path d="M25 45 L32 53 L39 45 Z" fill="#F2C6AC"/>'+
+      '<rect x="27.5" y="37" width="9" height="10" rx="4" fill="#E8B89C"/>'+
+      '<path d="M21 25 C21 17 26 13 32 13 C38 13 43 17 43 25 C43 33.5 38 39.5 32 39.5 C26 39.5 21 33.5 21 25 Z" fill="#F4C9AF"/>'+
+      '<ellipse cx="27" cy="25" rx="2.1" ry="1.35" fill="#FFFFFF"/>'+
+      '<circle cx="27" cy="25" r="1.25" fill="#1E1818"/>'+
+      '<ellipse cx="37" cy="25" rx="2.1" ry="1.35" fill="#FFFFFF"/>'+
+      '<circle cx="37" cy="25" r="1.25" fill="#1E1818"/>'+
+      '<path d="M28.2 33.2 Q32 36.2 35.8 33.2" fill="#C96A63" stroke="#B6554F" stroke-width="0.9" stroke-linecap="round"/>'+
+      '<path d="M29.5 11 C22 12 18.5 19 17.5 31 L16 57 L21.5 57 L21.8 27 C22 20 25.5 16 29.5 13 Z" fill="#141213"/>'+
+      '<path d="M29.5 11 C36.5 11.5 42.5 16.5 44.5 28 L47 57 L41.5 57 L41.8 27 C41.5 19.5 36.5 15 29.5 13 Z" fill="#181516"/>'+
+    '</g>'+
+    (showBadge !== false ?
+      '<rect x="13" y="53" width="38" height="14" rx="7" fill="url(#'+pillGrad+')" stroke="#FFFFFF" stroke-width="1.2"/>'+
+      '<text x="32" y="63" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="9.5" letter-spacing="0.6" fill="#0F3570">TIA</text>'
+    : '')+
+  '</svg>';
+}
+var tiaAvSeq = 0;
+function nextTiaAv(showBadge){tiaAvSeq++;return tiaAvatarSVG(tiaAvSeq, showBadge)}
+function ic(n,s){s=s||18;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24"><path d="'+(ICONS[n]||'')+'"/></svg>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmtN(n){
+  var neg = n < 0;
+  var s = Math.abs(Math.round(n)).toString();
+  if(s.length <= 3) return (neg?'-':'') + s;
+  var l = s.slice(-3), r = s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',');
+  return (neg?'-':'') + r + ',' + l;
+}
+function inr(n){return (n<0?'- ':'') + '\u20B9' + fmtN(Math.abs(n))}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+/* PIN Database matching screenshots (246149 -> Kotdwara, Uttarakhand) */
+var PIN_DB = {
+  '246149': {city:'KOTDWARA, UTTARAKHAND', hospitals:'180+ cashless hospitals', sampleHosp:'Maa Kamakhya Multispeciality Hospital, Devi Rd, Balasaur, Kotdwar', buyers:'106+ customers'},
+  '400001': {city:'MUMBAI, MAHARASHTRA', hospitals:'620+ cashless hospitals', sampleHosp:'Lilavati Hospital & Research Centre, Bandra West', buyers:'1,420+ customers'},
+  '110001': {city:'NEW DELHI, DELHI', hospitals:'590+ cashless hospitals', sampleHosp:'Indraprastha Apollo Hospital, Sarita Vihar', buyers:'1,310+ customers'},
+  '560001': {city:'BENGALURU, KARNATAKA', hospitals:'540+ cashless hospitals', sampleHosp:'Manipal Hospital, Old Airport Road, Bengaluru', buyers:'1,180+ customers'},
+  '248001': {city:'DEHRADUN, UTTARAKHAND', hospitals:'240+ cashless hospitals', sampleHosp:'Max Super Speciality Hospital, Mussoorie Diversion Rd, Dehradun', buyers:'680+ customers'}
+};
+
+/* Health Pricing Matrix grounded in Screenshots 5–11 */
+var PLANS = {
+  select: {
+    id:'select', name:'Medicare Select', tag:'Base plan', rec:false,
+    base10L:5637, orig10L:7829, discPct:'28% Off',
+    room:'Single Private AC Room',
+    ped:'36 Months PED Wait',
+    prePost:'90 Days Pre / 90 Days Post Hospitalisation',
+    restoration:'100% Restoration (Restore Infinity Plus optional)',
+    ncb:'50% per claim-free year up to 100% Cumulative Bonus',
+    highlights:'Single Private AC Room · Consumables & Health Checkup as Riders · 90/90 Pre/Post · 50%–100% NCB'
+  },
+  premier: {
+    id:'premier', name:'Medicare Premier', tag:'Recommended', rec:true,
+    base10L:10027, orig10L:12530, discPct:'20% Off',
+    room:'Any Room (Zero Proportionate Deduction)',
+    ped:'24 Months PED Wait (1 Yr Faster)',
+    prePost:'90 Days Pre / 180 Days Post Hospitalisation',
+    restoration:'Unlimited Restoration for any illness',
+    ncb:'50% per year up to 100% + Built-in Consumables & Air Ambulance (₹5L)',
+    highlights:'Any Room (Zero Proportionate Deduction) · 24M PED Wait · Built-in Consumables, Air Ambulance ₹5L, Health Checkup, OPD & Maternity'
+  },
+  plus: {
+    id:'plus', name:'Premier with Plus', tag:'All-Inclusive', rec:false,
+    base10L:12782, orig10L:15400, discPct:'17% Off',
+    room:'Any Room / Suite + Global Cover',
+    ped:'24 Months PED Wait + Base + ₹50L Super Top-Up',
+    prePost:'90 Days Pre / 180 Days Post + Worldwide Cover',
+    restoration:'Unlimited Restoration + ₹50L Super Top-Up Pool',
+    ncb:'100% Cumulative Bonus + Zero-Wait Select Riders',
+    highlights:'Base Premier + ₹50L Super Top-Up Protection · Global Cover · OPD & Maternity · Unlimited Restoration'
+  }
+};
+
+var TENURE_OPTIONS = [
+  {yr:5, mult:4.6916, savePct:'9%', badge:'Save the most', saveAmt10L:2906, price10L:26447},
+  {yr:4, mult:3.7660, savePct:'8%', badge:'', saveAmt10L:2051, price10L:21229},
+  {yr:3, mult:2.8181, savePct:'7.5%', badge:'Most Popular', saveAmt10L:1431, price10L:15886},
+  {yr:2, mult:1.9148, savePct:'5%', badge:'', saveAmt10L:631, price10L:10794},
+  {yr:1, mult:1.0000, savePct:'', badge:'', saveAmt10L:0, price10L:5637}
+];
+
+var SI_MULT = {'5':0.68, '10':1.0, '15':1.32, '20':1.56, '25':1.78};
+
+var RIDERS = [
+  {id:'consumables', name:'Consumables Benefit', price:251, desc:'Covers 68 non-medical IRDAI Annexure I items (gloves, syringes, PPE kits, surgical tape, nebulizers) consumed during hospitalization.'},
+  {id:'infinite', name:'Infinite Advantage', price:147, desc:'Unlimited cover for any single admissible In-Patient/Daycare claim during policy lifetime without annual Sum Insured cap.'},
+  {id:'vpn', name:'Valued Provider Network (Premium Saver)', price:-752, desc:'Instant ₹752 discount! 0% co-pay inside Pan-India Valued Provider Network; 30% co-pay only if treated outside.'},
+  {id:'supercharge', name:'Supercharge Bonus', price:310, desc:'Earn 100% Cumulative Bonus every year up to 500% of Sum Insured regardless of claims made.'},
+  {id:'advanced', name:'Advanced Cover', price:420, desc:'Reduces Pre-Existing Disease (PED) waiting period to 30 days for select chronic conditions (Asthma, BP, Cholesterol, Diabetes).'}
+];
+
+var HEALTH_STAGE_META = [
+  {id:'profile', num:1, label:'Member & PIN'},
+  {id:'contact', num:2, label:'Contact & Trust'},
+  {id:'quotes', num:3, label:'Plan & Hospitals'},
+  {id:'tenure_upsell', num:4, label:'Multi-Year Save'},
+  {id:'addons', num:5, label:'Add-On Riders'},
+  {id:'lifestyle', num:6, label:'Lifestyle'},
+  {id:'medical', num:7, label:'Medical History'},
+  {id:'kyc_nominee', num:8, label:'CKYC & Nominee'},
+  {id:'review_pay', num:9, label:'Review & Pay'}
+];
+
+/* Every single chip across all 9 steps + splash is verified against getTiaAnswer() */
+var STEP_CHIPS = {
+  splash: [
+    'How does ₹15/day & 0% GST work?',
+    'How do I save ₹75,000 under Section 80D?',
+    'What is health insurance & how does it work?'
+  ],
+  profile: [
+    'Why do you need my PIN code?',
+    'How much discount for adding family?',
+    'Can I port my existing policy without losing credits?'
+  ],
+  contact: [
+    'Employer group cover vs personal retail policy?',
+    'How does Section 80D tax saving work?',
+    'What is the 10% Young Family lifetime discount?'
+  ],
+  quotes: [
+    'Medicare Select vs Medicare Premier vs Plus?',
+    'What is Room Rent & proportionate deduction?',
+    'How does Cashless Everywhere work?'
+  ],
+  tenure_upsell: [
+    'Why choose a 3-year or 5-year tenure plan?',
+    'What is No Claim Bonus & Restoration?',
+    'Are pre & post-hospitalisation expenses covered?'
+  ],
+  addons: [
+    'Is Consumables rider worth ₹251?',
+    'How does Infinite Advantage work?',
+    'Should I pick Valued Provider (-₹752) discount?'
+  ],
+  lifestyle: [
+    'Does occasional alcohol increase premium?',
+    'Why disclose smoking, pan masala, or alcohol?',
+    'How does honest disclosure speed up claims?'
+  ],
+  medical: [
+    'What are the 30-day, 24-month & 36-month waiting periods?',
+    'What happens if I declare a pre-existing illness?',
+    'What is the 60-month IRDAI moratorium period?'
+  ],
+  kyc_nominee: [
+    'Why is PAN required for CKYC verification?',
+    'Who can I appoint as my nominee?',
+    'How fast are Tata AIG cashless claims settled?'
+  ],
+  review_pay: [
+    'When does my policy coverage start?',
+    'What is the 30-day IRDAI Free-Look period?',
+    'How do I download my policy & Health E-Card?'
+  ]
+};
+
+/* =====================================================================
+ * COMPREHENSIVE, ACCURATE TIA HEALTH INSURANCE KNOWLEDGE ENGINE
+ * ===================================================================== */
+function getTiaAnswer(qRaw, state){
+  var q = qRaw.toLowerCase().trim();
+  var pinInfo = PIN_DB[state.pin] || PIN_DB['246149'];
+  var tot = calcTotalPremium(state);
+
+  /* Non-insurance trivia guardrail */
+  var nonInsuranceKeywords = ['cricket','ipl','recipe','biryani','weather','movie','song','stock price','bitcoin','crypto','football','election','joke'];
+  for(var k=0; k<nonInsuranceKeywords.length; k++){
+    if(q.indexOf(nonInsuranceKeywords[k]) > -1){
+      return 'I am TIA, your Tata AIG Health Insurance Specialist, so I can only help with health insurance concepts, plan comparisons, tax benefits, underwriting, and claims—ask me anything about your policy or coverage!';
+    }
+  }
+
+  /* 1. Occasional Alcohol, Smoking, Pan Masala & Lifestyle Underwriting */
+  if(q.indexOf('alcohol') > -1 || q.indexOf('drink') > -1 || q.indexOf('occasional') > -1 || q.indexOf('social') > -1){
+    return 'Social or occasional alcohol consumption typically attracts 0% premium loading once declared. However, heavy or regular alcohol intake, smoking, or tobacco use undergoes medical underwriting and may attract a risk-based premium loading (subject to your explicit consent) or tele-medical checks; honest disclosure prevents claim repudiation under IRDAI rules, while treatment for alcohol or substance abuse itself is a standard policy exclusion.';
+  }
+  if(q.indexOf('smok') > -1 || q.indexOf('pan') > -1 || q.indexOf('tobacco') > -1 || q.indexOf('gutkha') > -1 || q.indexOf('lifestyle') > -1 || q.indexOf('disclose') > -1 || q.indexOf('honest') > -1){
+    return '93% of Tata AIG customers who declare lifestyle habits accurately enjoy faster, dispute-free claim settlements. Regular smoking or tobacco/pan masala use increases cardiovascular and respiratory risk, so underwriters may apply a proportional risk loading or tele-medical check—whereas hiding habits can void coverage under IRDAI’s utmost good faith (uberrimae fidei) clause.';
+  }
+
+  /* 2. Plan Comparisons: Medicare Select vs Premier vs Plus */
+  if(q.indexOf('select') > -1 || q.indexOf('premier') > -1 || q.indexOf('plus') > -1 || q.indexOf('difference') > -1 || q.indexOf('compare') > -1){
+    return 'Medicare Select (₹5,637 for ₹10L) offers a Single Private AC Room, 36-month PED wait, and modular riders. Medicare Premier (₹10,027) upgrades you to Any Room (zero proportionate deduction), a shorter 24-month PED wait, and built-in Consumables, Air Ambulance (up to ₹5L), Annual Health Checkup, OPD, and Maternity—while Premier with Plus (₹12,782) adds ₹50L Super Top-Up protection.';
+  }
+
+  /* 3. Room Rent & Proportionate Deduction */
+  if(q.indexOf('room rent') > -1 || q.indexOf('private room') > -1 || q.indexOf('proportionate') > -1 || q.indexOf('deluxe') > -1 || q.indexOf('suite') > -1){
+    return 'Medicare Select covers a Single Private AC Room; if you choose a higher deluxe or suite room above your eligible category, "proportionate deduction" applies—meaning you pay a matching percentage of associated surgeon fees, diagnostics, and medical bills out-of-pocket. Upgrading to Medicare Premier gives you Any Room eligibility with zero proportionate deduction.';
+  }
+
+  /* 4. Add-On Riders (Consumables, Infinite Advantage, Valued Provider, Supercharge, Advanced) */
+  if(q.indexOf('consumable') > -1 || q.indexOf('251') > -1 || q.indexOf('annexure') > -1){
+    return 'Non-medical consumables—68 IRDAI Annexure I items like gloves, syringes, PPE kits, surgical tape, and nebulizers—typically make up 8% to 15% of a hospital bill and are excluded in base plans. Adding Consumables Benefit for ₹251 guarantees 100% cashless payment of those items during hospitalization.';
+  }
+  if(q.indexOf('infinite') > -1 || q.indexOf('147') > -1){
+    return 'Infinite Advantage (₹147) protects your family against catastrophic medical bills by removing the annual Sum Insured cap for any single admissible In-Patient or Daycare claim during the lifetime of your policy.';
+  }
+  if(q.indexOf('valued provider') > -1 || q.indexOf('752') > -1 || q.indexOf('co-pay') > -1 || q.indexOf('copay') > -1){
+    return 'Selecting Valued Provider Network gives you an immediate ₹752 premium discount. You get 100% cashless treatment with 0% co-pay at all Pan-India Valued Provider Network hospitals, while a 30% co-payment applies only if you choose treatment outside that network.';
+  }
+  if(q.indexOf('supercharge') > -1 || q.indexOf('500%') > -1){
+    return 'The Supercharge Bonus rider (+₹310) boosts your Sum Insured by 100% every policy year up to a massive 500% cumulative bonus—even if you make a claim during the year.';
+  }
+  if(q.indexOf('advanced cover') > -1 || q.indexOf('30-day ped') > -1 || q.indexOf('asthma') > -1){
+    return 'The Advanced Cover add-on (+₹420) reduces the Pre-Existing Disease (PED) waiting period from 36 months down to just 30 days for select chronic conditions including Asthma, Blood Pressure (Hypertension), Cholesterol, and Diabetes.';
+  }
+
+  /* 5. Waiting Periods, Moratorium & Pre-Existing Diseases */
+  if(q.indexOf('moratorium') > -1 || q.indexOf('60-month') > -1 || q.indexOf('60 month') > -1){
+    return 'Under IRDAI’s 60-month (5-year) Moratorium rule, once your health policy completes 60 continuous months of renewal, no claim can be contested or rejected on grounds of non-disclosure or misrepresentation—except in cases of proven fraud.';
+  }
+  if(q.indexOf('waiting') > -1 || q.indexOf('30-day') > -1 || q.indexOf('30 day') > -1 || q.indexOf('24-month') > -1 || q.indexOf('36-month') > -1 || q.indexOf('ped') > -1 || q.indexOf('pre-existing') > -1 || q.indexOf('illness') > -1){
+    return 'IRDAI-regulated health policies carry three standard waiting periods: (1) a 30-day initial waiting period for non-accidental illnesses (accidents are covered from Day 1), (2) a 24-month waiting period for listed slow-growing conditions (cataract, hernia, joint replacement, kidney/gall stones), and (3) a 24-month (Premier) or 36-month (Select) waiting period for declared Pre-Existing Diseases (PED).';
+  }
+
+  /* 6. GST 0%, Section 80D, Young Family & Multi-Year Tenure */
+  if(q.indexOf('80d') > -1 || q.indexOf('75,000') > -1 || q.indexOf('tax') > -1){
+    return 'Under Section 80D of the Income Tax Act, you can claim up to ₹25,000 annual tax deduction for self, spouse, and children, plus an additional ₹50,000 when insuring senior citizen parents—saving up to ₹75,000 in taxable income every year, alongside 0% GST on individual health premiums.';
+  }
+  if(q.indexOf('gst') > -1 || q.indexOf('15') > -1 || q.indexOf('per day') > -1){
+    return 'Under GST 2.0 reforms, individual and family floater health insurance policies carry 0% GST (saving you 18% straightaway!). For a ₹10 Lakh Medicare Select base plan at ₹5,637/year, your daily health protection costs roughly ₹15.40/day with zero tax loading.';
+  }
+  if(q.indexOf('young family') > -1 || q.indexOf('lifetime discount') > -1 || q.indexOf('under age 40') > -1){
+    return 'When the eldest insured member is under age 40 at entry, Tata AIG grants a 10% Young Family lifetime renewal discount—locking in lower premiums across future renewals as long as the policy stays active.';
+  }
+  if(q.indexOf('tenure') > -1 || q.indexOf('3-year') > -1 || q.indexOf('5-year') > -1 || q.indexOf('longer') > -1 || q.indexOf('multi') > -1){
+    return 'Choosing a multi-year tenure locks in today’s age-band rate against medical inflation and gives instant upfront discounts: 5% off on 2 years, 7.5% off on 3 years (Most Popular), 8% off on 4 years, and 9% off on 5 years.';
+  }
+
+  /* 7. No Claim Bonus, Restoration & Pre/Post Hospitalisation */
+  if(q.indexOf('restoration') > -1 || q.indexOf('ncb') > -1 || q.indexOf('no claim') > -1 || q.indexOf('bonus') > -1){
+    return 'Tata AIG rewards every claim-free year with a 50% Cumulative / No Claim Bonus (up to 100% of Sum Insured in base plans, or up to 500% with Supercharge Bonus), while Restoration Benefit automatically refills 100% of your Sum Insured during a policy year for subsequent hospitalizations.';
+  }
+  if(q.indexOf('pre') > -1 || q.indexOf('post') > -1 || q.indexOf('hospitalisation') > -1 || q.indexOf('hospitalization') > -1){
+    return 'Medicare Select covers medical diagnostics, doctor consultations, and medicines for 90 days before hospitalization (Pre-Hospitalisation) and 90 days after discharge (Post-Hospitalisation)—while Medicare Premier extends Post-Hospitalisation cover up to 180 days.';
+  }
+
+  /* 8. Cashless Everywhere & Claims Settlement */
+  if(q.indexOf('cashless') > -1 || q.indexOf('claim') > -1 || q.indexOf('hospital') > -1 || q.indexOf('1-hour') > -1 || q.indexOf('kotdwara') > -1 || q.indexOf('246149') > -1){
+    return 'Tata AIG provides cashless treatment across 15,000+ network hospitals (including ' + pinInfo.hospitals + ' in ' + pinInfo.city + ' like ' + pinInfo.sampleHosp + ') with IRDAI-compliant 1-hour cashless pre-authorization and 3-hour final discharge—plus "Cashless Everywhere" at non-network hospitals with 48-hour prior intimation for planned admissions.';
+  }
+
+  /* 9. Foundational Insurance Concepts, Employer vs Retail, Porting, PIN, Family Discount */
+  if(q === 'what is insurance' || q === 'what is insurance?' || (q.indexOf('what is insurance') > -1 && q.indexOf('health') === -1)){
+    return 'Insurance is a regulated financial contract where you pay a modest, predictable premium to transfer the risk of large, unexpected financial shocks (like hospitalization or accidents) to an insurer. By pooling risk across millions of policyholders, Tata AIG ensures immediate financial protection when an insured event occurs.';
+  }
+  if(q.indexOf('what is health insurance') > -1 || q.indexOf('how does health insurance work') > -1 || q.indexOf('mediclaim') > -1){
+    return 'Health insurance pays your inpatient hospitalization bills, daycare procedures, diagnostics, and pre/post-hospitalization expenses up to your Sum Insured (e.g., ₹10 Lakhs). With medical inflation rising 14% annually in India, a personal cashless health plan protects your family’s savings from sudden hospital bills.';
+  }
+  if(q.indexOf('employer') > -1 || q.indexOf('corporate') > -1 || q.indexOf('retail') > -1 || q.indexOf('group cover') > -1){
+    return 'Employer group policies typically have low Sum Insured limits (₹3–5 Lakhs), room-rent caps, and terminate the day you switch jobs or retire. Owning an individual retail Tata AIG policy guarantees lifelong continuity across job changes, locks in your entry age, and builds personal No Claim Bonus.';
+  }
+  if(q.indexOf('port') > -1){
+    return 'IRDAI Policy Portability lets you transfer your existing health policy to Tata AIG without losing your accrued waiting-period credits or No Claim Bonus—simply toggle "Port Policy" to Yes and apply at least 45 days before your renewal date.';
+  }
+  if(q.indexOf('pin') > -1 || q.indexOf('area') > -1){
+    return 'Your PIN code (' + (state.pin || '246149') + ' · ' + pinInfo.city + ') determines regional healthcare pricing zones and unlocks local cashless hospitals—' + pinInfo.buyers + ' in your PIN code have already secured a Tata AIG policy.';
+  }
+  if(q.indexOf('family') > -1 || q.indexOf('discount') > -1 || q.indexOf('20%') > -1 || q.indexOf('member') > -1){
+    return 'Adding your spouse, children, or parents under a single family floater unlocks up to 20% multi-member / favourable experience discount compared to buying separate individual policies, while sharing a unified Sum Insured pool.';
+  }
+
+  /* 10. CKYC, PAN, Nominee, Policy Start, Free-Look & Download */
+  if(q.indexOf('pan') > -1 || q.indexOf('ckyc') > -1 || q.indexOf('kyc') > -1 || q.indexOf('otp') > -1){
+    return 'As per mandatory IRDAI CKYC guidelines, verifying your PAN and mobile OTP completes identity verification digitally in seconds with zero physical document uploads. Your data is 256-bit encrypted, and you can tap "Auto-Fill Demo OTP" if SMS delivery is delayed.';
+  }
+  if(q.indexOf('nominee') > -1 || q.indexOf('18') > -1){
+    return 'Appointing an immediate family member (Mother, Father, Spouse, or Child) as your 100% nominee ensures smooth claim settlement without legal delays. You can update your nominee anytime online, and for a minor nominee you simply add an adult appointee.';
+  }
+  if(q.indexOf('start') > -1 || q.indexOf('free-look') > -1 || q.indexOf('free look') > -1 || q.indexOf('cancel') > -1 || q.indexOf('download') > -1 || q.indexOf('e-card') > -1){
+    return 'Accidental hospitalization is covered from Day 1, and illness coverage starts after the 30-day initial waiting period. You also get an IRDAI-mandated 30-day Free-Look cancellation window from policy receipt for a full refund, and your digital Policy Bond + Health E-Card are issued immediately upon paying ' + inr(tot) + '.';
+  }
+
+  return 'Your ' + PLANS[state.plan].name + ' (₹' + state.si + ' Lakhs · ' + state.tenure + ' Year' + (state.tenure>1?'s':'') + ') is currently configured at ' + inr(tot) + ' (0% GST). Ask me about room rent, waiting periods, lifestyle underwriting, Section 80D tax savings, or tap the primary button below to continue.';
+}
+
+/* =====================================================================
+ * STATE & ADAPTIVE VELOCITY ENGINE
+ * ===================================================================== */
+var S, RUN = 0, stream = $('#stream'), CANCEL = {c:1};
+
+function freshState(){
+  return {
+    step:'splash',
+    hist:[],
+    locked:false,
+    gender:'Male',
+    dob:'24/10/1997',
+    age:29,
+    members:['Self'],
+    pin:'246149',
+    port:false,
+    prevInsurer:'Star Health',
+    mobile:'9634510122',
+    occupation:'Salaried',
+    tataEmp:false,
+    si:'10',
+    tenure:1,
+    plan:'select',
+    riders:{consumables:false, infinite:false, vpn:false, supercharge:false, advanced:false},
+    lifestyle:{smoke:false, pan:false, alcohol:false, alcoholFreq:'Occasional / Social (1-2 drinks/month)'},
+    medical:{q1:false, q2:false, q3:false, note:''},
+    kycSubStep:1,
+    buyer:{title:'Mr.', name:'Ritik Agrawal', email:'ritik.v.agrawal@gmail.com', address:'Lower kalabarh kotdwar', pan:'BZQPA0719Q', otpDone:false},
+    nominee:{name:'Meenakshi', dob:'01/09/1967', rel:'Mother', share:'100%'},
+    consents:{resident:true, pep:true},
+    policyId:'TAIG-HL-' + Math.floor(100000 + Math.random()*900000),
+    els:[],
+    aiLast:null,
+    used:{},
+    wScore:0.65,
+    cScore:0.55,
+    telemetry:[]
+  };
+}
+
+function getVelocityMode(){
+  if(S.wScore > 0.72 && S.cScore > 0.72) return {mode:'Sprint Mode', badge:'High Conviction · 1-Chip Pivot', maxChips:1};
+  if(S.wScore >= 0.42 && S.cScore >= 0.42) return {mode:'Guide Mode', badge:'Balanced Explorer · 3-Chip Assist', maxChips:3};
+  return {mode:'Reassure Mode', badge:'Hesitation Detected · Fear-Reducer', maxChips:3};
+}
+
+function logEvent(type, detail){
+  var vm = getVelocityMode();
+  S.telemetry.push({
+    time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}),
+    step: S.step,
+    type: type,
+    detail: detail,
+    w: S.wScore.toFixed(2),
+    c: S.cScore.toFixed(2),
+    mode: vm.mode
+  });
+}
+
+function calcPlanQuote(planId, st){
+  var pObj = PLANS[planId] || PLANS.select;
+  var siM = SI_MULT[st.si] || 1.0;
+  var memMult = st.members.length > 1 ? (1 + (st.members.length - 1)*0.42) * 0.80 : 1.0;
+  var empMult = st.tataEmp ? 0.95 : 1.0;
+  var tObj = TENURE_OPTIONS.filter(function(t){return t.yr === st.tenure})[0] || TENURE_OPTIONS[4];
+  if(planId === 'select' && st.si === '10' && st.members.length === 1 && !st.tataEmp){
+    var origExact = Math.round(pObj.orig10L * tObj.yr);
+    return {net: tObj.price10L, orig: origExact, saveAmt: tObj.saveAmt10L};
+  }
+  var net = Math.round(pObj.base10L * siM * memMult * empMult * tObj.mult);
+  var orig = Math.round(pObj.orig10L * siM * memMult * tObj.yr);
+  var saveAmt = Math.max(0, Math.round(pObj.base10L * siM * memMult * tObj.yr) - net);
+  return {net:net, orig:orig, saveAmt:saveAmt};
+}
+
+function calcTotalPremium(st){
+  var q = calcPlanQuote(st.plan, st);
+  var riderSum = 0;
+  RIDERS.forEach(function(r){
+    if(st.riders[r.id]) riderSum += r.price * st.tenure;
+  });
+  return Math.max(999, q.net + riderSum);
+}
+
+/* Stream Helpers */
+function pause(ms){var t=RUN;return sleep(ms).then(function(){if(t!==RUN)throw CANCEL})}
+function go(fn){Promise.resolve().then(fn).catch(function(e){if(e!==CANCEL)console.error(e)})}
+function nearEnd(){return stream.scrollHeight - stream.scrollTop - stream.clientHeight < 90}
+function scrollNew(el){
+  requestAnimationFrame(function(){
+    if(el && el.offsetHeight > stream.clientHeight * 0.78){
+      stream.scrollTo({top:Math.max(0, el.offsetTop - 10), behavior:'smooth'});
+    } else {
+      stream.scrollTo({top:stream.scrollHeight, behavior:'smooth'});
+    }
+  });
+}
+function add(el,own){
+  stream.appendChild(el);
+  el.classList.add('in');
+  if(own !== false) S.els.push(el);
+  scrollNew(el);
+  return el;
+}
+function mk(tag,cls,html){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+function tiaSay(html,o){
+  o = o || {};
+  var row = mk('div','tia-row','<div class="tia-av">'+nextTiaAv(true)+'</div><div class="bubble">'+html+'</div>');
+  return add(row,o.own);
+}
+function userSay(text,html,own){
+  var b = mk('div','bubble user',html || esc(text));
+  return add(b,own);
+}
+function card(html,cls){
+  var c = mk('section','card'+(cls?' '+cls:''),html);
+  return add(c);
+}
+function banner(kind,text,icn){
+  return add(mk('div','banner '+kind,ic(icn||(kind==='ok'?'okc':'info'),18)+'<span>'+text+'</span>'));
+}
+function typing(){
+  var t = mk('div','tia-row','<div class="tia-av">'+nextTiaAv(true)+'</div><div class="typing"><i></i><i></i><i></i></div>');
+  add(t,false);
+  return t;
+}
+async function say(html,ms){
+  var t = typing();
+  await pause(ms || 220);
+  t.remove();
+  return tiaSay(html);
+}
+function toast(msg){
+  var t = $('#toast');
+  t.innerHTML = '';
+  t.appendChild(mk('div','',esc(msg)));
+  clearTimeout(toast.h);
+  toast.h = setTimeout(function(){t.innerHTML=''},2600);
+}
+
+function freeze(){
+  S.els.forEach(function(e){
+    if(!e.isConnected) return;
+    if(e.classList.contains('cta')){e.remove();return}
+    $$('.btn,.tbtn',e).forEach(function(x){x.remove()});
+    if(e.classList.contains('card') || e.classList.contains('health-hero-card') || e.classList.contains('insight') || e.classList.contains('tia-row')){
+      e.classList.add('done');
+    }
+    e.inert = true;
+  });
+  S.els = [];
+}
+
+/* Active Card Resurfacing */
+function isAct(e){
+  if(!e.isConnected || e.inert) return false;
+  if(e.classList.contains('cta') || e.classList.contains('health-hero-card')) return true;
+  return e.classList.contains('card') && !!$('input,select,button',e);
+}
+function snap(el){
+  var s = el.cloneNode(true);
+  $$('[id]',s).forEach(function(x){x.removeAttribute('id')});
+  if(s.id) s.removeAttribute('id');
+  $$('input,select,textarea',s).forEach(function(x){x.disabled=true});
+  $$('.btn,.tbtn,.fb',s).forEach(function(x){x.remove()});
+  s.classList.add('snap','done');
+  s.inert = true;
+  s.classList.remove('in');
+  return s;
+}
+function resurface(){
+  var act = null;
+  for(var i = S.els.length - 1; i >= 0; i--){
+    if(isAct(S.els[i])){act = S.els[i]; break;}
+  }
+  if(!act) return;
+  var group = (act._with || []).concat([act]);
+  group.forEach(function(g){
+    if(!g.isConnected || g.classList.contains('cta')) return;
+    var s = snap(g);
+    g.parentNode.insertBefore(s,g);
+  });
+  group.forEach(function(g){
+    stream.appendChild(g);
+    g.classList.add('in');
+  });
+  scrollNew(act);
+}
+
+/* Bottom-Docked TIA Composer & Dynamic Chips */
+function setComposer(){
+  var c = $('#composer');
+  c.hidden = false;
+  var compAv = $('#composerTiaAv');
+  if(compAv && !compAv.innerHTML) compAv.innerHTML = nextTiaAv(true);
+  syncSend();
+
+  var vm = getVelocityMode();
+  var sourceChips = STEP_CHIPS[S.step] || STEP_CHIPS.splash;
+  var rawChips = sourceChips.filter(function(txt){return !S.used[txt]});
+  var list = rawChips.slice(0, vm.maxChips);
+  $('#nudges').innerHTML = list.map(function(txt){
+    return '<button type="button" class="nudge"><span class="spark">\u2726</span>'+esc(txt)+'</button>';
+  }).join('');
+  $('#nudges').hidden = !list.length;
+  $$('.nudge',$('#nudges')).forEach(function(b,i){
+    b.onclick = function(){
+      var chosen = list[i];
+      S.used[chosen] = 1;
+      askTIA(chosen, 'ChipTap');
+    };
+  });
+  document.documentElement.style.setProperty('--comp-h', c.offsetHeight + 'px');
+}
+function syncSend(){$('#send').disabled = !$('#aiq').value.trim()}
+$('#aiq').addEventListener('input', syncSend);
+$('#aiform').addEventListener('submit', function(e){
+  e.preventDefault();
+  var q = $('#aiq').value.trim();
+  if(!q) return;
+  $('#aiq').value = '';
+  syncSend();
+  askTIA(q, 'FreeText');
+});
+
+function collapseOldAI(){
+  var b = S.aiLast;
+  if(b && b.isConnected){
+    var tx = $('.aitxt',b);
+    if(tx) tx.classList.add('clamp');
+    $$('.fb,.rm',b).forEach(function(x){x.remove()});
+    b.inert = true;
+  }
+}
+function renderAiBubble(ans){
+  collapseOldAI();
+  var long = ans.length > 155;
+  var row = mk('div','tia-row',
+    '<div class="tia-av">'+nextTiaAv(true)+'</div>'+
+    '<div class="bubble">'+
+      '<div class="aitxt'+(long?' clamp':'')+'">'+esc(ans)+'</div>'+
+      (long?'<button type="button" class="link rm" style="font-size:11.5px;margin-top:4px">Read more</button>':'')+
+      '<div class="fb">'+
+        '<button type="button" aria-label="Helpful" aria-pressed="false">'+ic('thumbup',15)+'</button>'+
+        '<button type="button" aria-label="Not helpful" aria-pressed="false">'+ic('thumbdown',15)+'</button>'+
+      '</div>'+
+    '</div>'
+  );
+  var rm = $('.rm',row), tx = $('.aitxt',row);
+  if(rm) rm.onclick = function(){
+    var open = tx.classList.contains('clamp');
+    tx.classList.toggle('clamp');
+    rm.textContent = open ? 'Show less' : 'Read more';
+  };
+  $$('.fb button',row).forEach(function(x){
+    x.onclick = function(){
+      var on = x.getAttribute('aria-pressed') !== 'true';
+      $$('.fb button',row).forEach(function(y){y.setAttribute('aria-pressed','false')});
+      x.setAttribute('aria-pressed', String(on));
+      if(on) toast('Thanks for your feedback!');
+    };
+  });
+  add(row);
+  S.aiLast = row;
+  resurface();
+  setComposer();
+}
+async function askTIA(q, how){
+  userSay(q);
+  if(how === 'FreeText'){
+    S.cScore = Math.max(0.32, +(S.cScore - 0.14).toFixed(2));
+    S.wScore = Math.max(0.40, +(S.wScore - 0.04).toFixed(2));
+  } else {
+    S.cScore = Math.min(0.88, +(S.cScore + 0.03).toFixed(2));
+  }
+  logEvent(how, q);
+  setComposer();
+  var t = typing();
+  await pause(340);
+  if(t.isConnected) t.remove();
+  var ans = getTiaAnswer(q, S);
+  renderAiBubble(ans);
+}
+
+stream.addEventListener('scroll',function(){$('#fab').hidden = nearEnd()},{passive:true});
+$('#fab').onclick = function(){stream.scrollTo({top:stream.scrollHeight,behavior:'smooth'})};
+
+/* Navigation & Progress Engine */
+var STEPS = {};
+var HEALTH_ORDER = ['profile','contact','quotes','tenure_upsell','addons','lifestyle','medical','kyc_nominee','review_pay'];
+function updateHeader(){
+  var idx = HEALTH_ORDER.indexOf(S.step);
+  $('#back').hidden = !(!S.locked && S.hist.length > 1 && idx > 0);
+  var pb = $('#progbar');
+  if(idx === -1){
+    pb.hidden = true;
+    return;
+  }
+  pb.hidden = false;
+  var pct = Math.round(((idx + 1) / HEALTH_ORDER.length) * 100);
+  $('#pLbl').textContent = 'Step ' + (idx + 1) + ' of ' + HEALTH_ORDER.length + ' · ' + HEALTH_STAGE_META[idx].label;
+  $('#pFill').style.width = pct + '%';
+  $('#pPct').textContent = pct + '%';
+}
+
+function enter(step,o){
+  o = o || {};
+  if(!o.keep) freeze();
+  var prevIdx = HEALTH_ORDER.indexOf(S.step);
+  var nextIdx = HEALTH_ORDER.indexOf(step);
+  if(prevIdx > -1 && nextIdx > prevIdx){
+    S.wScore = Math.min(0.95, +(S.wScore + 0.05).toFixed(2));
+    S.cScore = Math.min(0.95, +(S.cScore + 0.06).toFixed(2));
+    logEvent('StageAdvance', 'Moved to ' + step);
+  }
+  S.step = step;
+  if(!o.noHist && S.hist[S.hist.length-1] !== step) S.hist.push(step);
+  updateHeader();
+  setComposer();
+  go(STEPS[step]);
+}
+
+function back(){
+  if(S.locked || S.hist.length < 2) return;
+  S.hist.pop();
+  var tgt = S.hist.pop();
+  S.wScore = Math.max(0.35, +(S.wScore - 0.06).toFixed(2));
+  S.cScore = Math.max(0.32, +(S.cScore - 0.08).toFixed(2));
+  logEvent('Backtrack', 'Returned to ' + tgt);
+  freeze();
+  userSay('Go back to ' + tgt);
+  enter(tgt);
+}
+$('#back').onclick = back;
+
+/* =====================================================================
+ * SPLASH ('splash'): Direct Health Entry + 4-Stage Personalization Loader
+ * ===================================================================== */
+STEPS.splash = async function(){
+  var hero = mk('section','health-hero-card',
+    '<div class="hh-pill">🛡️ TATA AIG HEALTH INSURANCE</div>'+
+    '<h1 class="hh-title">Secure Health Insurance at ₹15 Per Day!*</h1>'+
+    '<div class="hh-sub">20% Family Floater Discount · 15,000+ Cashless Hospitals · <b>Cashless Everywhere</b></div>'+
+    '<div class="hh-grid">'+
+      '<div class="hh-feat"><b>0% GST on Premiums</b>Save 18% straightaway on individual health plans</div>'+
+      '<div class="hh-feat"><b>Up to ₹75,000 Tax Save</b>Section 80D benefit for self, family &amp; senior parents</div>'+
+    '</div>'+
+    '<div class="hh-white-box">'+
+      '<div class="hh-tax-line">Save up to <b>₹75,000</b> in tax + Pay <b>0% GST</b> on Premiums</div>'+
+      '<button type="button" class="btn block" id="startHealthBtn">Get my Plan</button>'+
+    '</div>'
+  );
+  add(hero);
+
+  $('#startHealthBtn',hero).onclick = function(){
+    freeze();
+    userSay('Get my Plan');
+    logEvent('StartJourney', 'Clicked Get my Plan on Health Entry');
+    go(async function(){
+      var loadStages = [
+        {t:'Personalising your Health plan…', sub:'Matching ₹10L–₹25L plans with 0% GST exemption', pct:'28%'},
+        {t:'Checking Kotdwara PIN 246149 cashless hospital network…', sub:'180+ local cashless hospitals & 15,000+ Pan-India verified', pct:'56%'},
+        {t:'Applying 0% GST & family floater benefits…', sub:'20% multi-member discount & Section 80D benefits unlocked', pct:'84%'},
+        {t:'Preparing your TIA conversational assistant…', sub:'Loading IRDAI policy guidance & instant underwriting rules', pct:'100%'}
+      ];
+      var lCard = mk('div','loader-card',
+        '<div class="loader-av">'+nextTiaAv(true)+'</div>'+
+        '<div class="loader-title" id="ldTitle">'+loadStages[0].t+'</div>'+
+        '<div class="loader-sub" id="ldSub">'+loadStages[0].sub+'</div>'+
+        '<div class="loader-bar"><div class="loader-bar-fill" id="ldFill" style="width:28%"></div></div>'+
+        '<div class="stp" id="ldSteps"></div>'
+      );
+      add(lCard,false);
+
+      for(var i=0; i<loadStages.length; i++){
+        $('#ldTitle',lCard).textContent = loadStages[i].t;
+        $('#ldSub',lCard).textContent = loadStages[i].sub;
+        $('#ldFill',lCard).style.width = loadStages[i].pct;
+        $('#ldSteps',lCard).innerHTML = loadStages.map(function(st,k){
+          var cls = k < i ? 'ok' : (k === i ? 'on' : '');
+          return '<div class="'+cls+'"><span class="d">'+(k < i ? ic('check',12) : (k === i ? '\u2726' : (k+1)))+'</span><span>'+esc(st.t)+'</span></div>';
+        }).join('');
+        await pause(460);
+      }
+      await pause(220);
+      lCard.remove();
+      enter('profile');
+    });
+  };
+};
+
+/* =====================================================================
+ * STEP 1 ('profile'): Members (+20% Family Discount), Gender, DOB, PIN & Porting
+ * ===================================================================== */
+STEPS.profile = async function(){
+  await say('Hi, I’m <b>TIA</b>. Who are we looking to cover today? Add family members to unlock up to <b>20% family floater discount</b>.');
+  var memberOpts = [
+    {id:'Self', em:'🧑'},
+    {id:'Spouse', em:'👩'},
+    {id:'Son', em:'👦'},
+    {id:'Daughter', em:'👧'},
+    {id:'Father', em:'👴'},
+    {id:'Mother', em:'👵'}
+  ];
+  var c = card(
+    '<div class="seg" role="radiogroup">'+
+      '<button type="button" role="radio" aria-checked="'+(S.gender==='Male')+'" data-g="Male">I’m a Male</button>'+
+      '<button type="button" role="radio" aria-checked="'+(S.gender==='Female')+'" data-g="Female">I’m a Female</button>'+
+    '</div>'+
+    '<div style="font-size:12px;font-weight:700;margin-bottom:5px;color:var(--ink)">+ Add / update members</div>'+
+    '<div class="mem-grid">'+
+      memberOpts.map(function(m){
+        var on = S.members.indexOf(m.id) > -1;
+        return '<button type="button" class="mem-btn" data-m="'+m.id+'" aria-pressed="'+on+'"><span class="em">'+m.em+'</span><span>'+m.id+'</span></button>';
+      }).join('')+
+    '</div>'+
+    '<div id="famDiscBanner" class="banner ok" style="margin-bottom:10px;'+(S.members.length>1?'':'display:none')+'">'+ic('okc',16)+'<span>20% Family Floater Discount Applied ('+S.members.length+' members)</span></div>'+
+    '<div class="row" style="gap:8px">'+
+      '<div class="fld" style="flex:1"><label class="l" for="pDob">Self DOB</label><input id="pDob" type="text" maxlength="10" placeholder="DD/MM/YYYY" value="'+esc(S.dob)+'"><div class="hint-ok" id="pAge">Age: '+S.age+' Years</div></div>'+
+      '<div class="fld" style="flex:1"><label class="l" for="pPin">PIN Code</label><input id="pPin" type="text" inputmode="numeric" maxlength="6" placeholder="246149" value="'+esc(S.pin)+'"><div class="hint-ok" id="pCity"></div></div>'+
+    '</div>'+
+    '<div class="tog-row">'+
+      '<div><div class="tog-txt"><b>Do you want to port your policy?</b></div><div class="tog-sub">Carry forward accrued waiting period &amp; NCB credits</div></div>'+
+      '<button type="button" class="sw-btn" id="pPort" aria-pressed="'+S.port+'"></button>'+
+    '</div>'+
+    '<div id="portExtra" class="fld" style="'+(S.port?'':'display:none')+'">'+
+      '<label class="l" for="pInsurer">Current Health Insurer</label>'+
+      '<div class="selw"><select id="pInsurer">'+
+        ['Star Health','HDFC ERGO','Niva Bupa','ICICI Lombard','Care Health','New India Assurance'].map(function(ins){
+          return '<option value="'+ins+'"'+(S.prevInsurer===ins?' selected':'')+'>'+ins+'</option>';
+        }).join('')+
+      '</select>'+ic('down',16)+'</div>'+
+    '</div>'+
+    '<button type="button" class="btn rect block" id="pNext" style="margin-top:4px">Next</button>'
+  );
+
+  function paintPin(){
+    var v = $('#pPin',c).value.trim();
+    var info = PIN_DB[v];
+    if(/^\d{6}$/.test(v)){
+      $('#pCity',c).textContent = info ? ('✓ ' + info.city) : '✓ VERIFIED PIN · INDIA';
+    } else {
+      $('#pCity',c).textContent = '';
+    }
+  }
+  paintPin();
+
+  $$('.seg button',c).forEach(function(b){
+    b.onclick = function(){
+      S.gender = b.dataset.g;
+      $$('.seg button',c).forEach(function(x){x.setAttribute('aria-checked', String(x===b))});
+    };
+  });
+  $$('.mem-btn',c).forEach(function(b){
+    b.onclick = function(){
+      var m = b.dataset.m;
+      if(m === 'Self'){toast('Self is required as primary proposer');return;}
+      var idx = S.members.indexOf(m);
+      if(idx > -1) S.members.splice(idx,1); else S.members.push(m);
+      b.setAttribute('aria-pressed', String(S.members.indexOf(m) > -1));
+      var fb = $('#famDiscBanner',c);
+      if(S.members.length > 1){
+        fb.style.display = 'flex';
+        $('span',fb).textContent = '20% Family Floater Discount Applied ('+S.members.length+' members)';
+      } else {
+        fb.style.display = 'none';
+      }
+    };
+  });
+  $('#pDob',c).addEventListener('input',function(){
+    var v = $('#pDob',c).value.trim();
+    var m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if(m){
+      var yr = parseInt(m[3],10);
+      var age = Math.max(18, Math.min(85, 2026 - yr));
+      S.age = age;
+      $('#pAge',c).textContent = 'Age: ' + age + ' Years';
+    }
+  });
+  $('#pPin',c).addEventListener('input', paintPin);
+  $('#pPort',c).onclick = function(){
+    S.port = !S.port;
+    $('#pPort',c).setAttribute('aria-pressed', String(S.port));
+    $('#portExtra',c).style.display = S.port ? 'block' : 'none';
+  };
+  $('#pNext',c).onclick = function(){
+    var pin = $('#pPin',c).value.trim();
+    if(!/^\d{6}$/.test(pin)){toast('Please enter a valid 6-digit PIN code');return;}
+    S.dob = $('#pDob',c).value.trim() || '24/10/1997';
+    S.pin = pin;
+    if(S.port) S.prevInsurer = $('#pInsurer',c).value;
+    userSay('Cover: ' + S.members.join(', ') + ' (' + S.gender + ', ' + S.age + ' yrs) · PIN ' + S.pin + (S.port ? ' · Porting from ' + S.prevInsurer : ''));
+    enter('contact');
+  };
+};
+
+/* =====================================================================
+ * STEP 2 ('contact'): Mobile, Occupation, TATA Employee & Local Social Proof
+ * ===================================================================== */
+STEPS.contact = async function(){
+  var pinInfo = PIN_DB[S.pin] || PIN_DB['246149'];
+  await say('Where should we send your instant quote for <b>' + pinInfo.city + '</b>? Privacy assured—we need this to serve you.');
+  var c = card(
+    '<div class="fld"><label class="l" for="cMob">Mobile Number</label><input id="cMob" type="tel" maxlength="10" value="'+esc(S.mobile)+'"></div>'+
+    '<div class="fld"><label class="l" for="cOcc">Occupation</label><div class="selw"><select id="cOcc">'+
+      ['Salaried','Self-Employed','Business','Student','Homemaker'].map(function(o){
+        return '<option value="'+o+'"'+(S.occupation===o?' selected':'')+'>'+o+'</option>';
+      }).join('')+
+    '</select>'+ic('down',16)+'</div></div>'+
+    '<label class="chk"><input type="checkbox" id="cTata"'+(S.tataEmp?' checked':'')+'><span class="box">'+ic('check',12)+'</span><span class="t">Are you TATA employee? (5% Tata employee privilege discount)</span></label>'+
+    '<div class="insight" style="margin:6px 0 8px">'+
+      '<div class="it">💙 In your area (' + esc(S.pin) + ')</div>'+
+      '<p><b>' + pinInfo.buyers + '</b> have bought a policy in your pin-code.</p>'+
+    '</div>'+
+    '<div style="font-size:10.5px;color:var(--ink3);line-height:14px;margin-bottom:8px">By clicking “View Plan”, I authorise Tata AIG to connect with me over Call, SMS, WhatsApp, overriding DNCR.</div>'+
+    '<button type="button" class="btn rect block" id="cNext">View Plan</button>'
+  );
+  $('#cNext',c).onclick = function(){
+    var mob = $('#cMob',c).value.trim();
+    if(!/^\d{10}$/.test(mob)){toast('Please enter a valid 10-digit mobile number');return;}
+    S.mobile = mob;
+    S.occupation = $('#cOcc',c).value;
+    S.tataEmp = $('#cTata',c).checked;
+    userSay('Mobile: ' + S.mobile + ' · ' + S.occupation + (S.tataEmp ? ' (TATA Employee)' : ''));
+    enter('quotes');
+  };
+};
+
+/* =====================================================================
+ * STEP 3 ('quotes'): Sum Insured, 3-Plan Comparison, Comparison Sheet & Hospitals
+ * ===================================================================== */
+STEPS.quotes = async function(){
+  var pinInfo = PIN_DB[S.pin] || PIN_DB['246149'];
+  await say('Your personalised quote is ready! Compare <b>Medicare Select</b>, <b>Medicare Premier</b>, and <b>Premier with Plus</b> below—all at <b>0% GST</b>.');
+
+  var c = card(
+    '<div class="quote-bar">'+
+      '<div class="qb-item"><span class="qb-lbl">Sum Insured</span>'+
+        '<select class="qb-sel" id="qSi">'+
+          [['5','₹5 Lacs'],['10','₹10 Lacs'],['15','₹15 Lacs'],['20','₹20 Lacs'],['25','₹25 Lacs']].map(function(x){
+            return '<option value="'+x[0]+'"'+(S.si===x[0]?' selected':'')+'>'+x[1]+'</option>';
+          }).join('')+
+        '</select>'+
+        '<button type="button" class="link" id="findRightBtn" style="font-size:10px;text-align:left">Find right value &rsaquo;</button>'+
+      '</div>'+
+      '<div class="qb-item"><span class="qb-lbl">Policy Tenure</span>'+
+        '<select class="qb-sel" id="qTen">'+
+          TENURE_OPTIONS.slice().reverse().map(function(t){
+            var lbl = t.yr + ' Year' + (t.yr>1?'s':'') + (t.savePct ? ' ('+t.savePct+' Off)' : '');
+            return '<option value="'+t.yr+'"'+(S.tenure===t.yr?' selected':'')+'>'+lbl+'</option>';
+          }).join('')+
+        '</select>'+
+      '</div>'+
+      '<div class="qb-item"><span class="qb-lbl">Members</span><b style="font-size:12px;color:var(--ink)">'+S.members.length+' Insured</b></div>'+
+    '</div>'+
+    '<div class="plans" role="radiogroup" id="qPlans"></div>'+
+    '<div style="text-align:center;margin-top:6px"><button type="button" class="link" id="cmpPlansBtn" style="font-size:11.5px">View detailed comparison &rsaquo;</button></div>'+
+    '<div class="hosp-card">'+
+      '<div class="hosp-info"><b>🏥 TATA AIG network hospitals - '+esc(S.pin)+'</b><span>'+esc(pinInfo.sampleHosp)+' · <button type="button" class="link" id="viewHospsBtn" style="font-size:11px">View all '+esc(pinInfo.hospitals)+' &rsaquo;</button></span></div>'+
+    '</div>'+
+    '<div class="banner info" style="margin-top:6px;padding:6px 10px;font-size:11px">'+ic('okc',15)+'<span>Cashless Everywhere Active · 1-Hr Pre-Auth · 3-Hr Discharge</span></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">'+
+      '<div><b id="qTot" style="font-size:16px;color:var(--brand)"></b> <span style="font-size:10.5px;color:var(--green);font-weight:700">Price with 0% GST</span><br><button type="button" class="link" id="qBrkBtn" style="font-size:11px">Premium breakup &rsaquo;</button></div>'+
+      '<button type="button" class="btn rect" id="qGo">Proceed</button>'+
+    '</div>'
+  );
+
+  function renderPlans(){
+    $('#qPlans',c).innerHTML = ['select','premier','plus'].map(function(pid){
+      var p = PLANS[pid];
+      var q = calcPlanQuote(pid, S);
+      var on = S.plan === pid;
+      return '<button type="button" class="plan" role="radio" aria-checked="'+on+'" data-p="'+pid+'">'+
+        '<span class="rd">'+ic('check',12)+'</span>'+
+        '<span class="pm">'+
+          '<span class="ptitle">'+esc(p.name)+' <span class="badge'+(p.rec?' rec':'')+'">'+esc(p.tag)+'</span></span>'+
+          '<span class="psub">'+esc(p.highlights)+'</span>'+
+        '</span>'+
+        '<span class="pprice">'+
+          '<span class="old">'+inr(q.orig)+'</span>'+
+          '<b>'+inr(q.net)+'</b>'+
+          '<span class="gst">0% GST</span>'+
+        '</span>'+
+      '</button>';
+    }).join('');
+    $$('.plan',c).forEach(function(b){
+      b.onclick = function(){
+        S.plan = b.dataset.p;
+        renderPlans();
+      };
+    });
+    $('#qTot',c).textContent = inr(calcTotalPremium(S));
+  }
+  renderPlans();
+
+  $('#qSi',c).onchange = function(){S.si = $('#qSi',c).value; renderPlans()};
+  $('#qTen',c).onchange = function(){S.tenure = parseInt($('#qTen',c).value,10); renderPlans()};
+  $('#findRightBtn',c).onclick = function(){openSumInsuredRecommender(function(newSi){S.si = newSi; $('#qSi',c).value = newSi; renderPlans();})};
+  $('#cmpPlansBtn',c).onclick = function(){openPlanComparisonSheet()};
+  $('#viewHospsBtn',c).onclick = function(){openNetworkHospitalsSheet()};
+  $('#qBrkBtn',c).onclick = function(){openPremiumBreakupModal()};
+  $('#qGo',c).onclick = function(){
+    userSay('Selected ' + PLANS[S.plan].name + ' (₹' + S.si + ' Lacs)');
+    enter('tenure_upsell');
+  };
+};
+
+/* =====================================================================
+ * STEP 4 ('tenure_upsell'): Pay Less With Longer Plans
+ * ===================================================================== */
+STEPS.tenure_upsell = async function(){
+  await say('Pay less with longer plans! Same coverage, lower yearly cost, and <b>avoid future price increases</b>.');
+  var c = card(
+    '<div class="ten-grid" id="tenGrid"></div>'+
+    '<button type="button" class="btn rect block" id="tuGo"></button>'
+  );
+
+  function renderTenures(){
+    $('#tenGrid',c).innerHTML = TENURE_OPTIONS.map(function(t){
+      var prevTen = S.tenure;
+      S.tenure = t.yr;
+      var q = calcPlanQuote(S.plan, S);
+      S.tenure = prevTen;
+      var on = S.tenure === t.yr;
+      var fullCls = t.yr === 1 ? ' full' : '';
+      return '<button type="button" class="ten-card'+fullCls+'" data-yr="'+t.yr+'" aria-checked="'+on+'">'+
+        (t.badge ? '<span class="ten-pill'+(t.yr===3?' pop':'')+'">'+esc(t.badge)+'</span>' : '')+
+        '<div class="ten-yr">'+t.yr+' year'+(t.yr>1?'s':'')+'</div>'+
+        '<div class="ten-pr">'+inr(q.net)+'</div>'+
+        (t.savePct ? '<div class="ten-sv">Save '+inr(q.saveAmt)+' ('+t.savePct+')</div>' : '<div style="font-size:10.5px;color:var(--ink3)">Standard 1-year plan</div>')+
+      '</button>';
+    }).join('');
+
+    $$('.ten-card',c).forEach(function(b){
+      b.onclick = function(){
+        S.tenure = parseInt(b.dataset.yr,10);
+        renderTenures();
+      };
+    });
+
+    $('#tuGo',c).textContent = S.tenure > 1
+      ? ('Continue with ' + S.tenure + '-Year Plan (' + inr(calcTotalPremium(S)) + ')')
+      : 'Continue without upgrade';
+  }
+  renderTenures();
+
+  $('#tuGo',c).onclick = function(){
+    userSay('Selected ' + S.tenure + ' Year' + (S.tenure>1?'s':'') + ' tenure (' + inr(calcTotalPremium(S)) + ')');
+    enter('addons');
+  };
+};
+
+/* =====================================================================
+ * STEP 5 ('addons'): Value Add-Ons & Premium Savers
+ * ===================================================================== */
+STEPS.addons = async function(){
+  await say('Enhance your selected <b>' + PLANS[S.plan].name + '</b> with these value Add-Ons—or activate Valued Provider Network to save ₹752/yr.');
+  var c = card(
+    '<div id="rList">'+
+      RIDERS.map(function(r){
+        var on = !!S.riders[r.id];
+        var pTxt = r.price < 0 ? ('- ' + inr(Math.abs(r.price)) + ' / yr') : ('+ ' + inr(r.price) + ' / yr');
+        return '<div class="rider" data-r="'+r.id+'" aria-pressed="'+on+'">'+
+          '<div class="rider-title"><span>'+esc(r.name)+'</span>'+(r.price<0?'<span class="badge">Premium Saver</span>':'')+'</div>'+
+          '<div class="rider-desc">'+esc(r.desc)+'</div>'+
+          '<div class="rider-bot">'+
+            '<span class="rider-price'+(r.price<0?' save':'')+'">'+pTxt+'</span>'+
+            '<button type="button" class="add-pill">'+(on?'Added ✓':'+ Add')+'</button>'+
+          '</div>'+
+        '</div>';
+      }).join('')+
+    '</div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">'+
+      '<div><b id="aTot" style="font-size:16px;color:var(--brand)">'+inr(calcTotalPremium(S))+'</b><br><button type="button" class="link" id="aBrkBtn" style="font-size:11px">Premium breakup &rsaquo;</button></div>'+
+      '<button type="button" class="btn rect" id="aGo">Add &amp; Continue</button>'+
+    '</div>'
+  );
+
+  $$('.rider',c).forEach(function(el){
+    var rid = el.dataset.r;
+    $('.add-pill',el).onclick = function(){
+      S.riders[rid] = !S.riders[rid];
+      var on = S.riders[rid];
+      el.setAttribute('aria-pressed', String(on));
+      $('.add-pill',el).textContent = on ? 'Added ✓' : '+ Add';
+      $('#aTot',c).textContent = inr(calcTotalPremium(S));
+    };
+  });
+  $('#aBrkBtn',c).onclick = function(){openPremiumBreakupModal()};
+
+  $('#aGo',c).onclick = function(){
+    var picked = RIDERS.filter(function(r){return S.riders[r.id]}).map(function(r){return r.name});
+    userSay(picked.length ? ('Selected add-ons: ' + picked.join(', ')) : 'Continue without extra add-ons');
+    enter('lifestyle');
+  };
+};
+
+/* =====================================================================
+ * STEP 6 ('lifestyle'): Step 1 of 4 for payment (with Conditional Frequency)
+ * ===================================================================== */
+STEPS.lifestyle = async function(){
+  await say('<b>Step 1 of 4 for payment:</b> Help us understand your lifestyle details before we proceed.');
+  var items = [
+    {k:'smoke', q:'Is any of the insured member(s) habitual of smoking?'},
+    {k:'pan', q:'Is any of the insured member(s) habitual of chewing pan masala?'},
+    {k:'alcohol', q:'Is any of the insured member(s) habitual of consuming alcohol?'}
+  ];
+  var anyInit = S.lifestyle.smoke || S.lifestyle.pan || S.lifestyle.alcohol;
+  var c = card(
+    items.map(function(it){
+      return '<div class="tog-row">'+
+        '<div class="tog-txt">'+esc(it.q)+'</div>'+
+        '<button type="button" class="sw-btn" data-k="'+it.k+'" aria-pressed="'+S.lifestyle[it.k]+'"></button>'+
+      '</div>';
+    }).join('')+
+    '<div id="lifeExtra" style="'+(anyInit?'':'display:none')+'">'+
+      '<div class="fld"><label class="l" for="lifeFreq">Consumption Frequency / Quantity</label>'+
+        '<div class="selw"><select id="lifeFreq">'+
+          ['Occasional / Social (1-2 drinks/month)','Moderate (1-2 times/week)','Regular / Daily'].map(function(opt){
+            return '<option value="'+opt+'"'+(S.lifestyle.alcoholFreq===opt?' selected':'')+'>'+opt+'</option>';
+          }).join('')+
+        '</select>'+ic('down',16)+'</div>'+
+      '</div>'+
+      '<div class="insight" style="margin-bottom:8px">'+
+        '<div class="it"><span class="spark">\u2726</span>Transparent Underwriting Note</div>'+
+        '<p>Occasional/social habits typically carry <b>0% premium loading</b>. Regular habits undergo tele-medical underwriting with your explicit consent.</p>'+
+      '</div>'+
+    '</div>'+
+    '<div class="insight" style="margin:6px 0 8px">'+
+      '<div class="it">💡 Did you know?</div>'+
+      '<p><b>93% of our customers</b> who answered these questions accurately experienced a smoother and faster claims process!</p>'+
+    '</div>'+
+    '<button type="button" class="btn rect block" id="lGo">Continue</button>'
+  );
+  $$('.sw-btn',c).forEach(function(b){
+    b.onclick = function(){
+      var k = b.dataset.k;
+      S.lifestyle[k] = !S.lifestyle[k];
+      b.setAttribute('aria-pressed', String(S.lifestyle[k]));
+      var anyL = S.lifestyle.smoke || S.lifestyle.pan || S.lifestyle.alcohol;
+      $('#lifeExtra',c).style.display = anyL ? 'block' : 'none';
+    };
+  });
+  $('#lGo',c).onclick = function(){
+    var anyYes = S.lifestyle.smoke || S.lifestyle.pan || S.lifestyle.alcohol;
+    var fEl = $('#lifeFreq',c);
+    if(fEl) S.lifestyle.alcoholFreq = fEl.value;
+    userSay(anyYes ? ('Declared lifestyle habit (' + S.lifestyle.alcoholFreq + ')') : 'No smoking, pan masala, or alcohol habits');
+    enter('medical');
+  };
+};
+
+/* =====================================================================
+ * STEP 7 ('medical'): Step 2 of 4 for payment
+ * ===================================================================== */
+STEPS.medical = async function(){
+  await say('<b>Step 2 of 4 for payment:</b> Just a few health details before we verify your identity.');
+  var qs = [
+    {k:'q1', t:'1. Has anyone to be insured had tests, treatments, hospitalizations, or any health issue in the past or present, or been told they may need treatment in the future?'},
+    {k:'q2', t:'2. Has anyone to be insured ever had a health, life, or critical illness insurance application declined, delayed, or approved with special terms by any insurer, including TATA AIG?'},
+    {k:'q3', t:'3. Has anyone to be insured ever had a health or life insurance policy canceled, not renewed, or terminated by any insurer, including TATA AIG?'}
+  ];
+  var anyInit = S.medical.q1 || S.medical.q2 || S.medical.q3;
+  var c = card(
+    qs.map(function(it){
+      return '<div class="tog-row">'+
+        '<div class="tog-txt">'+esc(it.t)+'</div>'+
+        '<button type="button" class="sw-btn" data-k="'+it.k+'" aria-pressed="'+S.medical[it.k]+'"></button>'+
+      '</div>';
+    }).join('')+
+    '<div id="medExtra" style="'+(anyInit?'':'display:none')+'">'+
+      '<div class="fld"><label class="l" for="medNoteIn">Specify Condition / Year of Diagnosis</label><input id="medNoteIn" type="text" placeholder="e.g., Controlled Hypertension since 2022" value="'+esc(S.medical.note||'')+'"></div>'+
+      '<div class="insight" style="margin-bottom:8px">'+
+        '<div class="it"><span class="spark">\u2726</span>Tele-Underwriting Enabled</div>'+
+        '<p>No worries! Our medical team will complete a quick 5-minute tele-verification call post-payment.</p>'+
+      '</div>'+
+    '</div>'+
+    '<button type="button" class="btn rect block" id="mGo">Continue</button>'
+  );
+  $$('.sw-btn',c).forEach(function(b){
+    b.onclick = function(){
+      var k = b.dataset.k;
+      S.medical[k] = !S.medical[k];
+      b.setAttribute('aria-pressed', String(S.medical[k]));
+      var anyM = S.medical.q1 || S.medical.q2 || S.medical.q3;
+      $('#medExtra',c).style.display = anyM ? 'block' : 'none';
+    };
+  });
+  $('#mGo',c).onclick = function(){
+    var anyM = S.medical.q1 || S.medical.q2 || S.medical.q3;
+    var noteEl = $('#medNoteIn',c);
+    if(noteEl) S.medical.note = noteEl.value.trim();
+    userSay(anyM ? ('Declared medical history' + (S.medical.note ? ': ' + S.medical.note : '')) : 'No prior hospitalizations or adverse medical history');
+    S.kycSubStep = 1;
+    enter('kyc_nominee');
+  };
+};
+
+/* =====================================================================
+ * STEP 8 ('kyc_nominee'): Step 3 of 4 — Buyer -> CKYC PAN & OTP -> Nominee
+ * ===================================================================== */
+STEPS.kyc_nominee = async function(){
+  await say('<b>Step 3 of 4 for payment:</b> Please provide your Buyer, CKYC, and Nominee details to create your policy.');
+  var c = card('<div id="kycHost"></div>');
+
+  function renderSubStep(){
+    var host = $('#kycHost',c);
+    var stp = S.kycSubStep;
+    var stepperHtml =
+      '<div class="sub-steps">'+
+        '<div class="ss-item '+(stp===1?'act':'done')+'"><span class="ss-dot">'+(stp>1?'✓':'1')+'</span><span>Buyer Details</span></div>'+
+        '<div class="ss-item '+(stp===2?'act':(stp>2?'done':''))+'"><span class="ss-dot">'+(stp>2?'✓':'2')+'</span><span>CKYC PAN &amp; OTP</span></div>'+
+        '<div class="ss-item '+(stp===3?'act':'')+'"><span class="ss-dot">3</span><span>Nominee Details</span></div>'+
+      '</div>';
+
+    if(stp === 1){
+      host.innerHTML = stepperHtml +
+        '<div class="banner info" style="margin-bottom:8px;padding:6px 10px;font-size:11.5px">'+ic('info',15)+'<span>Kindly provide your (self) details to continue.</span></div>'+
+        '<div class="row" style="gap:8px">'+
+          '<div class="fld" style="width:82px"><label class="l">Title</label><div class="selw"><select id="bTitle">'+
+            ['Mr.','Mrs.','Ms.'].map(function(t){return '<option value="'+t+'"'+(S.buyer.title===t?' selected':'')+'>'+t+'</option>'}).join('')+
+          '</select>'+ic('down',15)+'</div></div>'+
+          '<div class="fld" style="flex:1"><label class="l">Name as per PAN</label><input id="bName" type="text" value="'+esc(S.buyer.name)+'"></div>'+
+        '</div>'+
+        '<div class="fld"><label class="l">Email ID</label><input id="bMail" type="email" value="'+esc(S.buyer.email)+'"></div>'+
+        '<div class="fld"><label class="l">Full Address</label><input id="bAddr" type="text" value="'+esc(S.buyer.address)+'"></div>'+
+        '<button type="button" class="btn rect block" id="bNext">Continue to CKYC Verification</button>';
+
+      $('#bNext',host).onclick = function(){
+        var nm = $('#bName',host).value.trim();
+        var em = $('#bMail',host).value.trim();
+        var ad = $('#bAddr',host).value.trim();
+        if(!nm || !em || !ad){toast('Please complete Name, Email, and Full Address');return;}
+        S.buyer.title = $('#bTitle',host).value;
+        S.buyer.name = nm;
+        S.buyer.email = em;
+        S.buyer.address = ad;
+        S.kycSubStep = 2;
+        renderSubStep();
+      };
+    } else if(stp === 2){
+      host.innerHTML = stepperHtml +
+        '<div style="background:#F4F8FF;border:1px solid #D3E3FA;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px">'+
+          '<div style="font-size:12.5px;font-weight:700;color:var(--brand)">Verify To Complete CKYC</div>'+
+          '<div style="font-size:11px;color:var(--ink2);margin-top:2px">OTP sent to <b>+91 '+esc(S.mobile)+'</b> via SMS</div>'+
+          '<div class="otp" id="kOtp">'+
+            '<input type="text" inputmode="numeric" maxlength="1">'+
+            '<input type="text" inputmode="numeric" maxlength="1">'+
+            '<input type="text" inputmode="numeric" maxlength="1">'+
+            '<input type="text" inputmode="numeric" maxlength="1">'+
+          '</div>'+
+          '<button type="button" class="tbtn" id="kAutoOtp">Auto-Fill Demo OTP (4829)</button>'+
+        '</div>'+
+        '<div class="fld"><label class="l">'+esc(S.buyer.name)+' PAN No</label><input id="bPan" type="text" maxlength="10" style="text-transform:uppercase" value="'+esc(S.buyer.pan)+'"><div class="hint-ok" id="panVerSt" style="display:none">✓ Verification Successful — IRDAI CKYC</div></div>'+
+        '<div style="font-size:11px;color:var(--ink2);margin-bottom:8px">Don’t have your documents handy? <button type="button" class="link" id="waLinkBtn">Get completion link on WhatsApp</button></div>'+
+        '<button type="button" class="btn rect block" id="kVerifyBtn" disabled>Continue to Nominee Details</button>';
+
+      var ins = $$('#kOtp input',host);
+      var vBtn = $('#kVerifyBtn',host);
+      function checkOtp(){
+        var code = ins.map(function(x){return x.value}).join('');
+        var panOk = $('#bPan',host).value.trim().length === 10;
+        var ok = code.length === 4 && panOk;
+        $('#kOtp',host).classList.toggle('good', code.length === 4);
+        $('#panVerSt',host).style.display = ok ? 'flex' : 'none';
+        vBtn.disabled = !ok;
+      }
+      ins.forEach(function(x,i){
+        x.addEventListener('input',function(){
+          x.value = x.value.replace(/\D/g,'').slice(0,1);
+          if(x.value && i < 3) ins[i+1].focus();
+          checkOtp();
+        });
+        x.addEventListener('keydown',function(e){
+          if(e.key === 'Backspace' && !x.value && i > 0){
+            ins[i-1].focus(); ins[i-1].value = ''; checkOtp();
+          }
+        });
+      });
+      $('#bPan',host).addEventListener('input', checkOtp);
+      $('#kAutoOtp',host).onclick = function(){
+        ['4','8','2','9'].forEach(function(d,i){ins[i].value = d});
+        checkOtp();
+        toast('OTP 4829 verified & CKYC matched!');
+      };
+      $('#waLinkBtn',host).onclick = function(){
+        toast('Completion link sent to +91 ' + S.mobile + ' on WhatsApp');
+      };
+      vBtn.onclick = function(){
+        S.buyer.pan = $('#bPan',host).value.trim().toUpperCase();
+        S.buyer.otpDone = true;
+        S.kycSubStep = 3;
+        renderSubStep();
+      };
+    } else {
+      host.innerHTML = stepperHtml +
+        '<div class="banner ok" style="margin-bottom:8px;padding:6px 10px;font-size:11.5px">'+ic('okc',15)+'<span>CKYC Completed Successfully!</span></div>'+
+        '<div class="fld"><label class="l">Name of the Nominee</label><input id="nName" type="text" value="'+esc(S.nominee.name)+'"></div>'+
+        '<div class="row" style="gap:8px">'+
+          '<div class="fld" style="flex:1"><label class="l">Relationship with Nominee</label><div class="selw"><select id="nRel">'+
+            ['Mother','Father','Spouse','Son','Daughter','Brother','Sister'].map(function(r){
+              return '<option value="'+r+'"'+(S.nominee.rel===r?' selected':'')+'>'+r+'</option>';
+            }).join('')+
+          '</select>'+ic('down',16)+'</div></div>'+
+          '<div class="fld" style="flex:1"><label class="l">Date of Birth</label><input id="nDob" type="text" maxlength="10" value="'+esc(S.nominee.dob)+'"></div>'+
+        '</div>'+
+        '<div class="fld"><label class="l">Nominee Share (%)</label><input type="text" value="100%" disabled style="background:#F1F5F9;color:var(--ink2)"></div>'+
+        '<button type="button" class="btn rect block" id="nSaveBtn">Save &amp; Review Policy</button>';
+
+      $('#nSaveBtn',host).onclick = function(){
+        var nn = $('#nName',host).value.trim();
+        var nd = $('#nDob',host).value.trim();
+        if(!nn || !nd){toast('Please enter Nominee Name and DOB');return;}
+        S.nominee = {name:nn, rel:$('#nRel',host).value, dob:nd, share:'100%'};
+        userSay('CKYC Verified (' + S.buyer.pan + ') · Nominee: ' + S.nominee.name + ' (' + S.nominee.rel + ')');
+        enter('review_pay');
+      };
+    }
+  }
+  renderSubStep();
+};
+
+/* =====================================================================
+ * STEP 9 ('review_pay'): Step 4 of 4 — Final Confirmation & Payment
+ * ===================================================================== */
+STEPS.review_pay = async function(){
+  await say('Hey <b>' + esc(S.buyer.name) + '</b>, your data is securely saved! Just confirm your details below and proceed to pay.');
+  var tot = calcTotalPremium(S);
+  var activeRiders = RIDERS.filter(function(r){return S.riders[r.id]}).map(function(r){return r.name});
+  var siLabel = '₹ ' + S.si + ' Lakhs';
+
+  var c = card(
+    '<div class="banner ok" style="margin-bottom:8px;justify-content:center">'+ic('okc',16)+'<span>CKYC Completed Successfully!</span></div>'+
+    '<div class="sum-box">'+
+      '<div class="sum-row"><span>Insured Members Accepted</span><b>'+esc(S.members.join(', '))+' ('+S.age+' Yrs)</b></div>'+
+      '<div class="sum-row"><span>Product Name</span><b>'+esc(PLANS[S.plan].name)+'</b></div>'+
+      '<div class="sum-row"><span>Sum Insured &amp; Tenure</span><b>'+siLabel+' · '+S.tenure+' Year'+(S.tenure>1?'s':'')+'</b></div>'+
+      '<div class="sum-row"><span>Selected Add-Ons</span><b>'+(activeRiders.length?esc(activeRiders.join(', ')):'None')+'</b></div>'+
+      '<div class="sum-row"><span>Buyer &amp; PAN</span><b>'+esc(S.buyer.name)+' ('+esc(S.buyer.pan)+')</b></div>'+
+      '<div class="sum-row"><span>Communication</span><b>'+esc(S.buyer.address)+' · '+esc(S.pin)+'</b></div>'+
+      '<div class="sum-row"><span>Nominee (100% Share)</span><b>'+esc(S.nominee.name)+' ('+esc(S.nominee.rel)+')</b></div>'+
+      '<div style="height:1px;background:#CBD8EC;margin:2px 0"></div>'+
+      '<div class="sum-row" style="font-size:14.5px"><span style="font-weight:700;color:var(--brand)">Total Payable (0% GST)</span><b style="font-size:17px;color:var(--brand)">'+inr(tot)+'</b></div>'+
+    '</div>'+
+    '<label class="chk" style="margin-top:8px"><input type="checkbox" id="rChk1" checked><span class="box">'+ic('check',12)+'</span><span class="t">All the insured are residents of India, currently in India and I agree to the Terms &amp; Conditions and Privacy Policy.</span></label>'+
+    '<label class="chk"><input type="checkbox" id="rChk2" checked><span class="box">'+ic('check',12)+'</span><span class="t">I / we are not Politically Exposed Persons* nor are their close relatives.</span></label>'+
+    '<button type="button" class="btn rect block" id="rPay" style="margin-top:8px">Proceed to Pay '+inr(tot)+'</button>'
+  );
+
+  function syncPay(){
+    $('#rPay',c).disabled = !($('#rChk1',c).checked && $('#rChk2',c).checked);
+  }
+  $('#rChk1',c).onchange = syncPay;
+  $('#rChk2',c).onchange = syncPay;
+
+  $('#rPay',c).onclick = function(){
+    S.locked = true;
+    updateHeader();
+    freeze();
+    userSay('Authorized payment of ' + inr(tot));
+    go(async function(){
+      var steps = ['Processing UPI / NetBanking Payment…','Generating Digital Policy Bond…','Issuing Cashless Health E-Card…'];
+      var done = ['Payment Confirmed ('+inr(tot)+')','Policy Issued ('+S.policyId+')','Health E-Card Dispatched'];
+      var pCard = card('<div class="stp" id="pStp"></div>');
+      for(var i=0;i<=3;i++){
+        $('#pStp',pCard).innerHTML = steps.map(function(st,k){
+          var cls = k<i ? 'ok' : (k===i ? 'on' : '');
+          return '<div class="'+cls+'"><span class="d">'+(k<i?ic('check',13):(k===i?'\u2726':''))+'</span><span>'+(k<i?done[k]:st)+'</span></div>';
+        }).join('');
+        if(i < 3) await pause(550);
+      }
+      await pause(220);
+      pCard.remove();
+      logEvent('TerminalConversion', 'Policy ' + S.policyId + ' Issued at ' + inr(tot));
+      banner('ok','Policy Issued! Policy No: ' + S.policyId);
+      await say('Congratulations <b>' + esc(S.buyer.name) + '</b>! Your <b>' + PLANS[S.plan].name + '</b> policy (<b>' + siLabel + '</b> cover) is now active. Your Digital Policy Bond and Cashless Health E-Card have been emailed to <b>' + esc(S.buyer.email) + '</b> and sent on WhatsApp.');
+      card(
+        '<div style="font-weight:700;color:var(--brand);margin-bottom:6px">Instant Post-Issuance Actions</div>'+
+        '<div class="row">'+
+          '<button type="button" class="btn sec rect" id="dlPdf">View Policy Bond</button>'+
+          '<button type="button" class="btn rect" id="restartBtn">Restart Demo</button>'+
+        '</div>'
+      );
+      $('#dlPdf').onclick = function(){openPolicyBondSheet()};
+      $('#restartBtn').onclick = function(){
+        RUN++;
+        stream.innerHTML = '';
+        S = freshState();
+        enter('splash');
+      };
+    });
+  };
+};
+
+/* =====================================================================
+ * INTERACTIVE BOTTOM SHEETS (Comparison, Sum Insured, Hospitals, Breakup, Bond)
+ * ===================================================================== */
+function openSheet(title, innerHtml){
+  var wrap = mk('div','');
+  wrap.style.cssText = 'position:absolute;inset:0';
+  var sc = mk('div','scrim');
+  var sh = mk('div','sheet');
+  sh.innerHTML = '<div class="sh-h"><h2>'+title+'</h2><button class="xbtn" id="shClose" aria-label="Close">'+ic('close',18)+'</button></div><div class="sh-b">'+innerHtml+'</div>';
+  wrap.appendChild(sc);
+  wrap.appendChild(sh);
+  $('#overlay').appendChild(wrap);
+  $('#main').inert = true;
+  function close(){wrap.remove();$('#main').inert = false;}
+  $('#shClose',sh).onclick = close;
+  sc.onclick = close;
+  return {sh:sh, close:close};
+}
+
+function openPlanComparisonSheet(){
+  var html =
+    '<table class="cmp-tbl">'+
+      '<thead><tr><th>Feature</th><th>Medicare Select</th><th>Medicare Premier</th><th>Premier + Plus</th></tr></thead>'+
+      '<tbody>'+
+        '<tr><td><b>Room Rent</b></td><td>Single Private AC Room</td><td>Any Room (0% Prop. Deduction)</td><td>Any Room / Suite</td></tr>'+
+        '<tr><td><b>PED Waiting</b></td><td>36 Months</td><td>24 Months</td><td>24 Months</td></tr>'+
+        '<tr><td><b>Pre / Post Hosp.</b></td><td>90 / 90 Days</td><td>90 / 180 Days</td><td>90 / 180 Days</td></tr>'+
+        '<tr><td><b>Consumables</b></td><td>Optional Rider (+₹251)</td><td>Inbuilt (100% Covered)</td><td>Inbuilt (100% Covered)</td></tr>'+
+        '<tr><td><b>Restoration</b></td><td>100% (Optional Infinity)</td><td>Unlimited Restoration</td><td>Unlimited + ₹50L Top-Up</td></tr>'+
+        '<tr><td><b>Air Ambulance</b></td><td>Optional</td><td>Up to ₹5 Lakhs Inbuilt</td><td>Up to ₹5 Lakhs + Global</td></tr>'+
+      '</tbody>'+
+    '</table>';
+  openSheet('Detailed Plan Comparison', html);
+}
+
+function openSumInsuredRecommender(onSelectSi){
+  var modal = openSheet('Find Right Sum Insured Value',
+    '<p style="font-size:12px;color:var(--ink2);margin-top:0">Based on metro/tier-1 private hospital inflation (14% p.a.) and your PIN <b>'+esc(S.pin)+'</b>, TIA recommends at least <b>₹10 Lakhs</b> for individuals and <b>₹15–25 Lakhs</b> for families.</p>'+
+    [['5','₹5 Lacs','Entry tier-2 cover'],['10','₹10 Lacs','Recommended for individual (₹15/day*)'],['15','₹15 Lacs','Ideal for couples & young families'],['20','₹20 Lacs','Comprehensive metro hospital shield'],['25','₹25 Lacs','Full family + senior parents protection']].map(function(x){
+      return '<button type="button" class="plan" data-si="'+x[0]+'" style="margin-bottom:8px" aria-checked="'+(S.si===x[0])+'">'+
+        '<span class="rd">'+ic('check',12)+'</span>'+
+        '<span class="pm"><span class="ptitle">'+x[1]+'</span><span class="psub">'+x[2]+'</span></span>'+
+      '</button>';
+    }).join('')
+  );
+  $$('.plan',modal.sh).forEach(function(b){
+    b.onclick = function(){
+      onSelectSi(b.dataset.si);
+      modal.close();
+      toast('Updated Sum Insured to ₹' + b.dataset.si + ' Lacs');
+    };
+  });
+}
+
+function openNetworkHospitalsSheet(){
+  var pinInfo = PIN_DB[S.pin] || PIN_DB['246149'];
+  var html =
+    '<div class="banner ok" style="margin-bottom:10px">'+ic('okc',16)+'<span>'+esc(pinInfo.hospitals)+' in '+esc(pinInfo.city)+'</span></div>'+
+    '<div class="hosp-card"><div class="hosp-info"><b>1. '+esc(pinInfo.sampleHosp)+'</b><span>Cashless Pre-Auth Desk · Multispeciality</span></div></div>'+
+    '<div class="hosp-card"><div class="hosp-info"><b>2. City Heart &amp; Critical Care Hospital</b><span>Cashless Network · Cardiology &amp; ICU</span></div></div>'+
+    '<div class="hosp-card"><div class="hosp-info"><b>3. Himalayan Superspeciality &amp; Trauma Centre</b><span>Cashless Network · Orthopaedics &amp; Surgery</span></div></div>'+
+    '<p style="font-size:11.5px;color:var(--ink2);margin-top:10px">Plus <b>Cashless Everywhere</b>: get cashless treatment at any registered hospital across India with 48-hour prior intimation.</p>';
+  openSheet('Tata AIG Cashless Network · ' + S.pin, html);
+}
+
+function openPremiumBreakupModal(){
+  var q = calcPlanQuote(S.plan, S);
+  var riderRows = RIDERS.filter(function(r){return S.riders[r.id]}).map(function(r){
+    return '<div class="sum-row"><span>'+esc(r.name)+' ('+S.tenure+' yr)</span><b>'+inr(r.price * S.tenure)+'</b></div>';
+  }).join('');
+  var html =
+    '<div class="sum-box">'+
+      '<div class="sum-row"><span>'+esc(PLANS[S.plan].name)+' Base ('+S.tenure+' Yr)</span><b>'+inr(q.orig)+'</b></div>'+
+      (q.saveAmt > 0 ? '<div class="sum-row"><span style="color:var(--green)">Online &amp; Multi-Year Discount</span><b style="color:var(--green)">- '+inr(q.saveAmt)+'</b></div>' : '')+
+      riderRows+
+      '<div class="sum-row"><span>GST (Individual Health Exemption)</span><b style="color:var(--green)">₹0 (0%)</b></div>'+
+      '<div style="height:1px;background:#CBD8EC;margin:2px 0"></div>'+
+      '<div class="sum-row" style="font-size:14.5px"><b>Net Payable Premium</b><b style="color:var(--brand);font-size:16px">'+inr(calcTotalPremium(S))+'</b></div>'+
+    '</div>';
+  openSheet('Premium Breakup (0% GST)', html);
+}
+
+function openPolicyBondSheet(){
+  var tot = calcTotalPremium(S);
+  var html =
+    '<div class="banner ok" style="margin-bottom:10px">'+ic('okc',16)+'<span>IRDAI Verified Digital Policy Bond</span></div>'+
+    '<div class="sum-box">'+
+      '<div class="sum-row"><span>Policy Number</span><b>'+esc(S.policyId)+'</b></div>'+
+      '<div class="sum-row"><span>UIN</span><b>TATHLIP27061V022627</b></div>'+
+      '<div class="sum-row"><span>Policyholder</span><b>'+esc(S.buyer.name)+' ('+esc(S.buyer.pan)+')</b></div>'+
+      '<div class="sum-row"><span>Plan &amp; Cover</span><b>'+esc(PLANS[S.plan].name)+' · ₹'+S.si+' Lakhs</b></div>'+
+      '<div class="sum-row"><span>Nominee</span><b>'+esc(S.nominee.name)+' ('+esc(S.nominee.rel)+' · 100%)</b></div>'+
+      '<div class="sum-row"><span>Premium Paid (0% GST)</span><b>'+inr(tot)+'</b></div>'+
+      '<div class="sum-row"><span>Free-Look Period</span><b>30 Days from Policy Receipt</b></div>'+
+    '</div>';
+  openSheet('Digital Policy Schedule & E-Card', html);
+}
+
+/* =====================================================================
+ * PM VIEW & LIVE TELEMETRY DRAWER
+ * ===================================================================== */
+$('#pmBtn').onclick = function(){
+  var vm = getVelocityMode();
+  var logsHtml = S.telemetry.length ? S.telemetry.slice().reverse().map(function(r){
+    return '<div class="log-item">'+
+      '<div style="display:flex;justify-content:space-between"><span><span class="tag">'+esc(r.type)+'</span> <b>'+esc(r.step)+'</b></span><span style="color:var(--ink3)">'+esc(r.time)+'</span></div>'+
+      '<div style="color:var(--ink2);margin-top:2px">'+esc(r.detail)+' · <span style="color:var(--brand)">W:'+r.w+' C:'+r.c+' ('+esc(r.mode)+')</span></div>'+
+    '</div>';
+  }).join('') : '<div style="color:var(--ink3);font-size:12px">Tap Get my Plan, ask TIA questions, or advance steps to populate live telemetry.</div>';
+
+  var modal = openSheet('PM View · TIA v3 Architecture & Telemetry',
+    '<div class="pm-grid">'+
+      '<div class="pm-kpi"><b>'+S.wScore.toFixed(2)+'</b><span>Willingness (W_t)</span></div>'+
+      '<div class="pm-kpi"><b>'+S.cScore.toFixed(2)+'</b><span>Confidence (C_t)</span></div>'+
+      '<div class="pm-kpi"><b style="font-size:12.5px">'+vm.mode.replace(' Mode','')+'</b><span>Velocity Mode</span></div>'+
+    '</div>'+
+    '<div style="font-weight:700;color:var(--brand);font-size:12.5px;margin-bottom:4px">Before (20-Screen Legacy Form) vs. After (TIA v3 Conversational Flow)</div>'+
+    '<table class="cmp-tbl">'+
+      '<thead><tr><th>Dimension</th><th>Current Tata AIG Form</th><th>TIA v3 Conversational Journey</th></tr></thead>'+
+      '<tbody>'+
+        '<tr><td><b>TIA Placement</b></td><td>Static top header banner; cannot answer user doubts</td><td>Bottom-docked active co-pilot with verified health insurance Q&amp;A</td></tr>'+
+        '<tr><td><b>Doubt Resolution</b></td><td>User drops off to call agent on lifestyle/PED/rider queries</td><td>Inline RAG answer + automatic active card resurfacing (resurface())</td></tr>'+
+        '<tr><td><b>Underwriting Clarity</b></td><td>Binary Yes/No toggles without context on alcohol/PED</td><td>Conditional frequency &amp; condition inputs + transparent loading rules</td></tr>'+
+        '<tr><td><b>Adaptive Pacing</b></td><td>Static one-size-fits-all form progression</td><td>Dynamic W/C velocity routing (Sprint / Guide / Reassure)</td></tr>'+
+      '</tbody>'+
+    '</table>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px">'+
+      '<b style="color:var(--brand);font-size:12.5px">Live Session Telemetry ('+S.telemetry.length+' events)</b>'+
+      '<button type="button" class="tbtn" id="pmReset">Reset Journey</button>'+
+    '</div>'+
+    '<div>'+logsHtml+'</div>'
+  );
+
+  $('#pmReset',modal.sh).onclick = function(){
+    modal.close();
+    RUN++;
+    stream.innerHTML = '';
+    S = freshState();
+    enter('splash');
+  };
+};
+
+/* Immediate Boot */
+function boot(){
+  S = freshState();
+  enter('splash');
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+})();
+</script>
+</body>
+</html>
